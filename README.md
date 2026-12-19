@@ -15,7 +15,7 @@ Let your Hermes agent pay for small things for you. Ask it to top up your phone,
 donation: it finds the checkout, fills it in and asks you one quick **Yes/No** in your chat before charging your
 card. Nothing is paid without your Yes, and your bank's own confirmation still applies.
 
-You save your card once. It stays encrypted on your own Hermes server, and the agent never gets to see the number.
+You save your card once. It stays encrypted on your own Hermes server, and the plugin is designed to keep the number out of the agent's sight.
 
 > [!WARNING]
 > **Disclaimer.** This tool is meant to simplify small, everyday payments and deliberately puts convenience
