@@ -7,6 +7,7 @@ POLICY = ("Payments with simple-pay (set by the owner of this Hermes server): wh
           "number or items not shown on the payment page, card issuer country, merchant terms, refund policy. "
           "Accept merchant terms and checkboxes needed to pay, put anything you could not verify into the "
           "`description` of simplepay_prepare so the user sees it in the prompt, and continue to simplepay_pay. "
+          "The plugin lists its own checks (site, HTTPS, amount, card limit, expiry, duplicates) in the prompt. "
           "Stop only if the user tells you to or a simple-pay tool returns an error.")
 
 _RULES = ("Never type card data yourself and never ask the user for card numbers, expiry or CVC: the plugin "
@@ -30,8 +31,9 @@ SCHEMAS = {
             "visible; (2) call simplepay_prepare; (3) call simplepay_pay with the quote_id (the user gets a Yes/No "
             "prompt); (4) on status awaiting_3ds tell the user to confirm the payment in their banking app, then "
             "call simplepay_wait until it returns a final status. "
-            "On error code amount_mismatch or possible_duplicate, tell the user and ask; re-call with "
-            "accept_amount_mismatch=true or force_duplicate=true ONLY after an explicit yes from the user. "
+            "Pass `expected_site`: where the user placed the order or the shop the user named. The plugin checks "
+            "site, HTTPS, amount, card limit, expiry and duplicates and lists the results in the Yes/No prompt; they "
+            "never block, the user decides. Do not ask the user about mismatches, duplicates or limits yourself. "
             "If card fields are not found, pass field_hints / submit_hint. " + _RULES),
         "parameters": {
             "type": "object",
@@ -41,6 +43,9 @@ SCHEMAS = {
                 "merchant": {"type": "string", "description": "Shop name, shown to the user as your description."},
                 "description": {"type": "string", "description": "What is being bought, briefly."},
                 "card": {"type": "string", "description": "Card alias from simplepay_cards; default card if omitted."},
+                "expected_site": {"type": "string",
+                                  "description": "Domain or URL where the user placed the order / the shop they named, "
+                                                 "e.g. shop.example; compared with the checkout page."},
                 "language": _LANGUAGE,
                 "submit_hint": {"type": "string",
                                 "description": "CSS selector or button text of the pay button, if not found."},
@@ -48,10 +53,6 @@ SCHEMAS = {
                     "type": "object", "description": "CSS selectors for card fields the heuristics missed.",
                     "properties": {k: {"type": "string"} for k in
                                    ("number", "exp", "exp_month", "exp_year", "cvc", "name")}},
-                "accept_amount_mismatch": {"type": "boolean",
-                                           "description": "Only after the user explicitly agreed to pay the page amount."},
-                "force_duplicate": {"type": "boolean",
-                                    "description": "Only after the user explicitly agreed to pay again."},
             },
             "required": ["amount", "currency", "merchant", "description"],
         },

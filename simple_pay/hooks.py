@@ -9,6 +9,7 @@ TRIPWIRE_TOOLS = {"terminal", "execute_code", "browser_exec", "browser_cdp", "pr
 _NEEDLES = ("vault/simple-pay", "cards.json.enc", "store.key", "payments.jsonl")  # the store, not the repo
 _RULE = "plugin_rule:simplepay:"
 _CONSENT = ("once", "session", "always")  # approval.gate.CONSENT_ANSWERS
+_LEVELS = {"ok": "🟢", "warn": "🟡", "fail": "🔴"}
 _PAN = re.compile(r"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)")
 
 
@@ -42,17 +43,14 @@ def _short(text, n=60) -> str:
     return text if len(text) <= n else text[:n - 1] + "…"
 
 
-def warnings(q) -> list[str]:
-    return ([i18n.t("approval.warn_amount_mismatch", q.lang, amount=q.amount, currency=q.currency,
-                    agent_amount=q.agent_amount)] * ("amount_mismatch" in q.flags)
-            + [i18n.t("approval.warn_amount_unverified", q.lang)] * ("amount_unverified" in q.flags)
-            + [i18n.t("approval.warn_duplicate", q.lang)] * ("forced_duplicate" in q.flags))
+def checks(q) -> list[str]:
+    return [f"{_LEVELS[level]} {i18n.t(key, q.lang, **vars)}" for level, key, vars in q.checks]
 
 
 def approval_message(q) -> str:
     title = i18n.t("approval.title", q.lang, origin=q.origin, amount=q.amount, currency=q.currency, card=q.card_label)
     desc = i18n.t("approval.description", q.lang, text=_short(" — ".join(filter(None, (q.merchant, q.description)))))
-    return "\n".join([title, desc, *warnings(q)])
+    return "\n".join([title, desc, i18n.t("approval.checks", q.lang), *checks(q)])
 
 
 def pre_tool_call(tool_name, args, tool_call_id=None, task_id=None, **_):

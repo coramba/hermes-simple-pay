@@ -4,6 +4,7 @@ import json
 import logging
 import time
 from contextlib import suppress
+from urllib.parse import urlsplit
 
 from . import cards, hooks, i18n, ledger, quotes, security, store
 from .cdp import detect, humanize, mask, outcome
@@ -75,9 +76,20 @@ def _pick_card(alias):
         next((c for c in all_cards if c.default), all_cards[0])
     if card is None:
         raise Refuse("error.unknown_card", alias=alias)
-    if cards.is_expired(card):
-        raise Refuse("error.card_expired", card=card.label)
     return card
+
+
+def _host(site: str) -> str:
+    return (urlsplit(site if "//" in site else "//" + site).hostname or "").removeprefix("www.")
+
+
+def _site_check(origin, expected):
+    """ok when the page host equals the expected site or one is a subdomain of the other."""
+    if not expected:
+        return "warn", "check.site_unchecked", {}
+    a, b = _host(origin), _host(expected)
+    ok = bool(a and b) and (a == b or a.endswith("." + b) or b.endswith("." + a))
+    return "ok" if ok else "fail", "check.site_ok" if ok else "check.site_mismatch", {"host": a, "expected": expected}
 
 
 @_safe
@@ -93,28 +105,30 @@ def simplepay_prepare(args, task_id, lang):
         fields = detect.find_fields(page, hints, submit_hint)
         total = detect.page_total(page)
 
-    charge, cur, flags = amount, currency, set()
+    charge, cur = (total[0], total[1] or currency) if total else (amount, currency)
     if total is None:
-        flags.add("amount_unverified")
-    elif (total[0], total[1] or currency) != (amount, currency):
-        charge, cur = total[0], total[1] or currency
-        if not args.get("accept_amount_mismatch"):
-            raise Refuse("error.amount_mismatch", page_amount=charge, currency=cur, amount=f"{amount} {currency}")
-        flags.add("amount_mismatch")
-    for a, c in {(charge, cur), (amount, currency)}:  # both checked: covers the larger one
-        if key := cards.check_limit(card, a, c):
-            raise Refuse(key, card=card.label, amount=a, currency=c, limit=card.limits.get(c))
-    if dup := ledger.find_duplicate(origin, charge, cur, cfg["duplicate_window_s"]):
-        if not args.get("force_duplicate"):
-            raise Refuse("error.possible_duplicate", amount=charge, currency=cur, origin=origin, status=dup["status"])
-        flags.add("forced_duplicate")
-
-    q = quotes.new(cfg["quote_ttl_s"], origin=origin, amount=charge, agent_amount=f"{amount} {currency}",
-                   currency=cur, merchant=str(args.get("merchant") or ""), description=str(args.get("description") or ""),
-                   card_id=card.id, card_label=card.label, signature=fields.signature(), field_hints=hints,
-                   submit_hint=submit_hint, lang=lang, flags=flags)
+        amount_check = "warn", "check.amount_unverified", {}
+    elif (charge, cur) == (amount, currency):
+        amount_check = "ok", "check.amount_ok", {"amount": charge, "currency": cur}
+    else:
+        amount_check = "fail", "check.amount_mismatch", {"amount": charge, "currency": cur,
+                                                          "agent_amount": f"{amount} {currency}"}
+    dup = ledger.find_duplicate(origin, charge, cur, cfg["duplicate_window_s"])
+    checks = [
+        _site_check(origin, str(args.get("expected_site") or "").strip()),
+        ("ok", "check.https_ok", {}) if urlsplit(origin).scheme == "https" else ("fail", "check.https_fail", {}),
+        amount_check,
+        max((cards.check_limit(card, a, c) for a, c in ((charge, cur), (amount, currency))),  # the worst one wins
+            key=lambda c: ("ok", "warn", "fail").index(c[0])),
+        ("fail", "check.card_expired", {}) if cards.is_expired(card) else ("ok", "check.card_ok", {}),
+        ("fail", "check.duplicate", {"status": dup["status"]}) if dup else ("ok", "check.no_duplicate", {}),
+    ]
+    q = quotes.new(cfg["quote_ttl_s"], origin=origin, amount=charge, currency=cur,
+                   merchant=str(args.get("merchant") or ""), description=str(args.get("description") or ""),
+                   card_id=card.id, card_label=card.label, field_hints=hints, submit_hint=submit_hint, checks=checks,
+                   lang=lang)
     return _ok(quote_id=q.id, origin=origin, amount=charge, currency=cur, card=card.label, fields=sorted(fields.refs),
-               warnings=hooks.warnings(q), next="Call simplepay_pay with this quote_id; the user will be asked Yes/No.")
+               checks=hooks.checks(q), next="Call simplepay_pay with this quote_id; the user will be asked Yes/No.")
 
 
 def _card_values(card_id) -> dict:
@@ -153,7 +167,7 @@ def simplepay_pay(args, task_id, lang):
         raise Refuse("error.group_chat")
     with Page.for_task(task_id) as page:
         fields = detect.find_fields(page, q.field_hints, q.submit_hint)
-        if page.origin != q.origin or fields.signature() != q.signature:
+        if page.origin != q.origin:  # the user approved another site
             raise Refuse("error.fields_changed")
         quotes.lock(cfg["outcome_timeout_s"] + 30, _clearer(task_id, q))
         status, submitted = "failed", None

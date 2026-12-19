@@ -5,9 +5,9 @@ from simple_pay import quotes
 
 
 def make(ttl=600):
-    return quotes.new(ttl, origin="https://shop.test", amount=Decimal("10"), agent_amount="10 EUR",
-                      currency="EUR", merchant="Shop", description="x", card_id="card_1", card_label="VISA •••• 4242",
-                      signature=(), field_hints={}, submit_hint=None, lang="en")
+    return quotes.new(ttl, origin="https://shop.test", amount=Decimal("10"), currency="EUR", merchant="Shop",
+                      description="x", card_id="card_1", card_label="VISA •••• 4242", field_hints={},
+                      submit_hint=None, lang="en")
 
 
 def test_lifecycle_single_use():

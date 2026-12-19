@@ -99,11 +99,11 @@ def parse_amount(value) -> Decimal | None:
     return d if d.is_finite() and d >= 0 else None
 
 
-def check_limit(card: Card, amount, currency: str) -> str | None:
-    """None if allowed, else an i18n error key. No limit for the currency means refuse."""
-    limit = card.limits.get(currency.upper())
+def check_limit(card: Card, amount, currency: str) -> tuple[str, str, dict]:
+    """An approval check: ok within the limit, fail over it, warn when the currency has no limit."""
+    currency = currency.upper()
+    limit = card.limits.get(currency)
+    vars = {"amount": amount, "currency": currency, "limit": limit}
     if limit is None:
-        return "error.no_limit"
-    if Decimal(str(amount)) > Decimal(limit):
-        return "error.over_limit"
-    return None
+        return "warn", "check.no_limit", vars
+    return ("fail", "check.over_limit", vars) if Decimal(str(amount)) > Decimal(limit) else ("ok", "check.limit_ok", vars)

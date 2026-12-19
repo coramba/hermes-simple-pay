@@ -10,18 +10,16 @@ from decimal import Decimal
 class Quote:
     origin: str
     amount: Decimal  # what is charged: the page amount when read, else the agent's
-    agent_amount: str  # the agent's "amount currency", for the mismatch warning
     currency: str
     merchant: str
     description: str
     card_id: str
     card_label: str
-    signature: tuple
     field_hints: dict
     submit_hint: str | None
     lang: str
     expires: float
-    flags: set = field(default_factory=set)  # amount_mismatch | amount_unverified | forced_duplicate
+    checks: list = field(default_factory=list)  # (level ok|warn|fail, i18n key, vars), shown in the prompt
     state: str = "new"
     tool_call_id: str | None = None
     id: str = field(default_factory=lambda: "q_" + secrets.token_hex(8))

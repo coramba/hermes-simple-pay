@@ -48,6 +48,6 @@ def test_cvc():
 def test_limits():
     c = Card(alias="p", holder="h", pan="4242424242424242", exp_month=5, exp_year=2099, cvc="123",
              limits={"EUR": "100"})
-    assert cards.check_limit(c, "100", "eur") is None
-    assert cards.check_limit(c, Decimal("100.01"), "EUR") == "error.over_limit"
-    assert cards.check_limit(c, "1", "USD") == "error.no_limit"
+    assert cards.check_limit(c, "100", "eur")[:2] == ("ok", "check.limit_ok")
+    assert cards.check_limit(c, Decimal("100.01"), "EUR")[:2] == ("fail", "check.over_limit")
+    assert cards.check_limit(c, "1", "USD")[:2] == ("warn", "check.no_limit")

@@ -16,9 +16,9 @@ def ok_env(monkeypatch):
 
 
 def make(**kw):
-    args = dict(origin="https://shop.test", amount=Decimal("12.50"), agent_amount="10 EUR",
-                currency="EUR", merchant="Shop **evil.test**", description="Socks " * 30, card_id="card_1",
-                card_label="VISA •••• 4242", signature=(), field_hints={}, submit_hint=None, lang="en")
+    args = dict(origin="https://shop.test", amount=Decimal("12.50"), currency="EUR", merchant="Shop **evil.test**",
+                description="Socks " * 30, card_id="card_1", card_label="VISA •••• 4242", field_hints={},
+                submit_hint=None, lang="en")
     return quotes.new(600, **args | kw)
 
 
@@ -27,19 +27,18 @@ def pay_call(q, call_id="c1"):
 
 
 def test_approve_message(ok_env):
-    q = make(flags={"amount_mismatch", "forced_duplicate"})
+    q = make(checks=[("ok", "check.https_ok", {}), ("warn", "check.no_limit", {"currency": "EUR"}),
+                     ("fail", "check.amount_mismatch", {"amount": Decimal("12.50"), "currency": "EUR",
+                                                        "agent_amount": "10 EUR"})])
     r = pay_call(q)
     assert r["action"] == "approve" and r["rule_key"] == f"simplepay:{q.id}"
     lines = r["message"].split("\n")
     assert lines[0] == "Pay **https://shop.test** 12.50 EUR with VISA •••• 4242?"
     assert lines[1].startswith("Agent's description: Shop evil.test — Socks") and "**" not in lines[1]
     assert len(lines[1]) <= len("Agent's description: ") + 60
-    assert "agent said 10 EUR" in lines[2] and "recently" in lines[3]
+    assert lines[2:] == ["Checks:", "🟢 Secure connection (HTTPS)", "🟡 No card limit set for EUR",
+                         "🔴 The page shows 12.50 EUR, but the agent said 10 EUR"]
     assert q.state == "pending" and q.tool_call_id == "c1"
-
-
-def test_unverified_warning(ok_env):
-    assert "not verified" in pay_call(make(flags={"amount_unverified"}))["message"]
 
 
 def test_block_unknown_expired_consumed(ok_env):

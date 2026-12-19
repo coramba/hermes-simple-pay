@@ -24,17 +24,18 @@ Other commands: `card list | remove <alias> | default <alias> | limits <alias> E
 
 ## Limits
 
-Each card has a per-payment maximum per currency (`card limits main EUR=100`). A payment in a currency with no
-limit is refused, and there is no currency conversion. There are no daily or cumulative limits.
+Each card has a per-payment maximum per currency (`card limits main EUR=100`). Limits are warnings, not blocks: an
+amount over the limit is shown as 🔴 in the prompt, a currency with no limit as 🟡. There is no currency conversion
+and there are no daily or cumulative limits.
 
 ## How a payment works
 
 1. The agent fills the non-card fields (address, email…) with `browser_exec`.
 2. `simplepay_prepare` reads the real origin from the browser, finds the card fields (also in PSP iframes),
-   reads the page total and checks the limit and the duplicate window. If the page total differs from what the
-   agent said, or a similar payment was made recently, the agent must ask you first.
+   reads the page total and runs its checks: site against the agent's `expected_site`, HTTPS, page amount vs. the
+   agent's, card limit, card expiry and recent duplicates. The checks never block; you decide.
 3. `simplepay_pay` shows you the prompt: **origin** in bold, amount, card (`VISA •••• 4242`), the agent's
-   description and any warnings. On Yes the plugin masks the fields, types the card with trusted, human-like
+   description and the checks, one per line: 🟢 passed, 🟡 could not be checked, 🔴 failed. On Yes the plugin masks the fields, types the card with trusted, human-like
    mouse and keyboard events, submits and watches the result.
 4. On `awaiting_3ds` you confirm in your banking app; `simplepay_wait` reports the final status.
 
@@ -71,7 +72,7 @@ Set under `plugins.entries.simple-pay.settings` in `config.yaml`.
 | `three_ds_timeout_s` | 600 | How long 3-D Secure may take, from submit |
 | `wait_call_max_s` | 240 | Longest single `simplepay_wait` call |
 | `quote_ttl_s` | 600 | Quote lifetime |
-| `duplicate_window_s` | 600 | Same origin + amount + currency within this window needs your OK |
+| `duplicate_window_s` | 600 | Same origin + amount + currency within this window is shown as 🔴 duplicate |
 | `typing_delay_ms` | `[60, 180]` | Per-key delay range |
 | `locked_tools` | browser, vision and preview tools | Tools blocked while the card is being typed |
 | `allow_insecure` | false | Allow payments on setups `doctor` reports as insecure |
