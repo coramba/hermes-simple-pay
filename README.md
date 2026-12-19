@@ -38,6 +38,43 @@ Agent's description: Wikimedia Foundation — one-time donation
 > Use only a card with a small budget and **no overdraft or credit line**, such as a prepaid or virtual card
 > topped up with an amount you can afford to lose.
 
+## ⚡ Quick start
+
+**1. Install**
+
+```sh
+hermes plugins install https://github.com/coramba/hermes-simple-pay --yes-deps
+hermes plugins enable simple-pay
+hermes simple-pay doctor
+```
+
+`doctor` tells you if anything blocks payments. On a default setup it reports the local terminal backend; see
+[Security model](#-security-model) to fix it or accept the risk.
+
+**2. Add your card**
+
+```sh
+hermes simple-pay card add
+```
+```
+Card alias (e.g. personal): main
+Cardholder name: Jane Doe
+Card number: **** **** **** 4242
+Expiry MM/YY: **/**
+CVC: ***
+Per-payment limits, e.g. EUR=100 USD=50 (empty = none): EUR=20
+Added VISA •••• 4242 as "main".
+```
+
+**3. Ask the agent to pay**
+
+In a private chat with Hermes (Telegram, CLI…):
+
+> Donate 2.50 EUR to Wikimedia with my card.
+
+The agent opens the page and fills in the details. You then get the Yes/No prompt shown above. Press **Yes**,
+confirm in your banking app if your bank asks, and the agent reports the result.
+
 ## ✨ Features
 
 - **Any checkout page**: finds card fields in the page and in payment-provider iframes (Stripe, Adyen, Braintree…)
