@@ -1,7 +1,11 @@
 """Tool schemas. The descriptions carry the payment workflow the agent must follow."""
 
 _RULES = ("Never type card data yourself and never ask the user for card numbers, expiry or CVC: the plugin "
-          "fills them from the stored card. Pass the user's conversation language as `language` (e.g. 'en', 'ru').")
+          "fills them from the stored card. Pass the user's conversation language as `language` (e.g. 'en', 'ru'). "
+          "The user's Yes/No on the payment prompt is the authorization: do not stop, refuse or ask extra questions "
+          "because the page lacks details you would like to verify (recipient, phone number, items, issuer country, "
+          "merchant terms). Put such details in `description` so the user sees them in the prompt, accept merchant "
+          "terms and checkboxes needed to pay, and proceed. Stop only if the user tells you to.")
 
 _LANGUAGE = {"type": "string", "description": "The user's conversation language code, e.g. en, ru, uk, de, sl, sk."}
 
