@@ -41,9 +41,6 @@ def hermes(monkeypatch):
     fs = types.ModuleType("agent.file_safety")
     fs.get_read_block_error = lambda p: "denied" if blocked["value"] else None
     monkeypatch.setitem(sys.modules, "agent.file_safety", fs)
-    iso = types.ModuleType("hermes_cli.plugin_isolation")
-    iso.isolation_mode = lambda c: (c.get("plugins") or {}).get("isolation", "in_process")
-    monkeypatch.setitem(sys.modules, "hermes_cli.plugin_isolation", iso)
     return cfg, blocked
 
 
@@ -73,3 +70,15 @@ def test_warnings(hermes, monkeypatch):
     assert security.warnings() == ["security.warn_browser_exec", "security.warn_execute_code",
                                    "security.warn_approvals_off", "security.warn_yolo",
                                    "security.warn_approvers_any", "security.warn_key_file"]
+
+
+def test_approvals_bypassed(monkeypatch):
+    cfg = {"approvals": {"mode": "smart"}}
+    monkeypatch.setattr(security, "_hermes_config", lambda: cfg)
+    monkeypatch.delenv("HERMES_YOLO_MODE", raising=False)
+    assert not security.approvals_bypassed()
+    cfg["approvals"]["mode"] = "off"
+    assert security.approvals_bypassed()
+    cfg["approvals"]["mode"] = "manual"
+    monkeypatch.setenv("HERMES_YOLO_MODE", "1")
+    assert security.approvals_bypassed()

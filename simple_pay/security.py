@@ -29,7 +29,6 @@ def problems(cfg: dict | None = None) -> list[str]:
     if (cfg or {}).get("allow_insecure"):
         return []
     from agent.file_safety import get_read_block_error
-    from hermes_cli.plugin_isolation import isolation_mode
     hcfg, d = _hermes_config(), paths.dir_path()
     out = []
     if _backend(hcfg) == "local":
@@ -38,9 +37,24 @@ def problems(cfg: dict | None = None) -> list[str]:
         out.append("security.not_denied")
     if (_loose(d, 0o700) or any(_loose(d / n, 0o600) for n in (paths.KEY, paths.CARDS, paths.LEDGER))):
         out.append("security.loose_modes")
-    if isolation_mode(hcfg) != "in_process" or os.environ.get("HERMES_PLUGIN_HOST_PROCESS") == "1":
+    isolation = str((hcfg.get("plugins") or {}).get("isolation") or "in_process").strip().lower().replace("-", "_")
+    if isolation != "in_process" or os.environ.get("HERMES_PLUGIN_HOST_PROCESS") == "1":
         out.append("security.not_in_process")
     return out
+
+
+def _bypass_keys(hcfg: dict) -> list[str]:
+    """Settings under which Hermes approves without asking: approvals.mode off or YOLO."""
+    out = []
+    if str((hcfg.get("approvals") or {}).get("mode", "")).lower() == "off":
+        out.append("security.warn_approvals_off")
+    if os.environ.get("HERMES_YOLO_MODE", "").strip().lower() in ("1", "true", "yes", "on"):
+        out.append("security.warn_yolo")
+    return out
+
+
+def approvals_bypassed() -> bool:
+    return bool(_bypass_keys(_hermes_config()))
 
 
 def warnings() -> list[str]:
@@ -50,10 +64,7 @@ def warnings() -> list[str]:
     out = ["security.warn_browser_exec"]
     if _backend(hcfg) == "local":
         out.append("security.warn_execute_code")
-    if str(approvals.get("mode", "")).lower() == "off":
-        out.append("security.warn_approvals_off")
-    if os.environ.get("HERMES_YOLO_MODE", "").strip().lower() in ("1", "true", "yes", "on"):
-        out.append("security.warn_yolo")
+    out += _bypass_keys(hcfg)
     if approvals.get("approvers", ["*"]) == ["*"]:
         out.append("security.warn_approvers_any")
     if keys.backend() == "file":

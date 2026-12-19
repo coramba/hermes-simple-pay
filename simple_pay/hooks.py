@@ -32,8 +32,7 @@ def _strings(value):
 def _bypass() -> bool:
     """YOLO or approvals.mode: off (only for a clear message; pay refuses without a human answer anyway)."""
     try:
-        from approval.gate import is_approval_bypass_active
-        return bool(is_approval_bypass_active())
+        return security.approvals_bypassed()
     except Exception:
         return False
 
