@@ -59,23 +59,9 @@ In a private chat with Hermes (Telegram, CLI…):
 
 > Donate 2.50 EUR to Wikimedia with my card.
 
-The agent opens the page and fills in the details, then asks you to confirm:
-
-```
-Pay **https://payments.wikimedia.org** 2.50 EUR with MASTERCARD •••• 1234?
-Checks:
-🟢 Site payments.wikimedia.org matches wikimedia.org
-🟢 Secure connection (HTTPS)
-🟢 The page shows the same amount: 2.50 EUR
-🟢 Within the card limit of 20 EUR
-🟢 Card not expired
-🟢 No similar payment recently
-Agent's description: Wikimedia Foundation — one-time donation
-                                              [ Allow once ]   [ Deny ]
-```
-
-Check the site in bold, press **Yes**, confirm in your banking app if your bank asks, and the agent reports the
-result. 🟡 means something couldn't be checked, 🔴 that a check failed; you can still decide either way.
+The agent opens the page and fills in the details. You then get a Yes/No message with the site, the amount, the
+card and a list of checks (🟢 ok, 🟡 couldn't check, 🔴 failed). Press **Yes**, confirm in your banking app if your
+bank asks, and the agent reports the result.
 
 ## ✨ Features
 
