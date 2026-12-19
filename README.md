@@ -130,3 +130,8 @@ Tests (browser tests need Chrome; set `CHROME=/path/to/chrome` if it is not on `
 ## License
 
 MIT
+
+## Credits
+
+Written by coramba together with [Claude](https://claude.com/claude-code) (Anthropic), which co-authored the code
+and documentation.
