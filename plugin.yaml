@@ -3,6 +3,7 @@ version: 0.1.0
 description: Pay with a stored card on any checkout page, with a Yes/No confirmation per payment.
 author: coramba
 license: MIT
+requires_hermes: ">=1.0.4"
 provides_tools:
   - simplepay_cards
   - simplepay_prepare
