@@ -55,7 +55,7 @@ Added VISA •••• 4242 as "main".
 
 **3. Ask the agent to pay**
 
-In a private chat with Hermes (Telegram, CLI…):
+In a private chat with Hermes (WhatsApp, Telegram, CLI…):
 
 > Donate 2.50 EUR to Wikimedia with my card.
 
