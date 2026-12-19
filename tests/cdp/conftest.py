@@ -15,7 +15,8 @@ from websockets.sync.client import connect
 from simple_pay.cdp.client import Page
 
 FIXTURES = Path(__file__).parent / "fixtures"
-CHROME = os.environ.get("CHROME") or shutil.which("google-chrome") or "/home/corwin/.local/bin/google-chrome"
+CHROME = os.environ.get("CHROME") or next(
+    filter(None, map(shutil.which, ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"))), "")
 
 
 class _Quiet(SimpleHTTPRequestHandler):

@@ -1,145 +1,104 @@
-# Installing simple-pay on your Hermes server
+# Installing simple-pay from a git clone
 
-This installs the plugin into your **existing** Hermes profile straight from your git clone, for a real test
-payment (a mobile top-up) triggered from Telegram. Hermes then reports back into the repo.
+Running the plugin from a clone makes updating a `git pull`. Read the disclaimer in the [README](../README.md)
+first. Use only a card with a small budget and no overdraft.
 
-Placeholders used below:
+Placeholders:
 
 ```sh
-REPO=~/hermes-simple-pay     # your clone
-HERMES="hermes"              # or: HERMES="hermes -p <your-profile>" if you don't use the default profile
+REPO=~/hermes-simple-pay     # where you clone it
+HERMES="hermes"              # or: HERMES="hermes -p <profile>" for a named profile
 ```
 
-## Read first: the risk with a real card
-
-The plugin refuses to pay when the agent's own shell could read the card store, which is the case with
-`terminal.backend: local`. Run `$HERMES simple-pay doctor` to see where you stand (step 3). Then pick one:
-
-- **A. Docker backend (recommended for keeping a card long-term).** Set `terminal.backend: docker` with an
-  empty `docker_forward_env`. The shell then can't see the store. Note: Hermes' shell then can't see your repo
-  either, so for the feedback step (7) you'd mount the clone into the container or write the report yourself.
-- **B. `allow_insecure: true` for the test period.** The plugin then pays despite the local backend. A
-  prompt-injected agent (for example, from a malicious web page) could read the card number and CVC through
-  its shell. Limit the damage:
-  - use a card with a small balance, or a virtual or disposable card from your bank;
-  - set a tight per-payment limit;
-  - remove the card, or switch `allow_insecure` back off, when the test is done (step 8).
-
-Even with A, `browser_exec` runs Python on the host and could reach the store. That residual risk is
-documented in the README. Your bank's 3-D Secure confirmation in the banking app is the last line of defence
-whatever you pick.
-
-## 1. Update the clone
+## 1. Clone and link
 
 ```sh
-cd "$REPO"
-git remote set-url origin https://github.com/coramba/hermes-simple-pay.git
-git pull
-```
-
-## 2. Install the plugin from the clone
-
-Link the clone into your profile's plugin dir, so a `git pull` is all an update needs:
-
-```sh
-PH=$($HERMES config path | xargs dirname)      # your profile's HERMES_HOME, e.g. ~/.hermes
+git clone https://github.com/coramba/hermes-simple-pay.git "$REPO"
+PH=$(dirname "$($HERMES config path)")        # the profile's HERMES_HOME, e.g. ~/.hermes
+ls -la "$PH/plugins/"                          # there must be no simple-pay entry yet
 ln -s "$REPO" "$PH/plugins/simple-pay"
+ls -la "$PH/plugins/simple-pay"                # must show: simple-pay -> …/hermes-simple-pay
 $HERMES plugins enable simple-pay
-$HERMES simple-pay --help                       # CLI is there → plugin loaded
 ```
 
-Dependencies (`cryptography`, `websockets`) already ship with Hermes. The plugin needs
-`plugins.isolation: in_process`, which is the default.
+If `plugins/simple-pay` already exists as a real folder (an earlier copy or `plugins install`), `ln -s` puts the
+link *inside* it and Hermes keeps loading the old copy. Remove that folder first. The card store lives in
+`$PH/vault/simple-pay/` and isn't affected.
 
-## 3. Check the setup
+Dependencies (`cryptography`, `websockets`) already ship with Hermes.
+
+## 2. Check the setup
 
 ```sh
 $HERMES simple-pay doctor
 ```
 
-- **"Terminal backend is local"** → choose A or B above. For B:
-  `$HERMES config set plugins.entries.simple-pay.settings.allow_insecure true`
-- **`approvals.mode`** must stay `manual` or `smart`. With `off` or YOLO, every payment is refused by design.
-- **"approvals.approvers is [\"*\"]"** is only a warning. In a Telegram DM only you can answer anyway.
-  Narrow it to your Telegram user id if your bot is in group chats.
+- **"Terminal backend is local"**: payments are refused, because the agent's shell could read the card store.
+  Either switch to `terminal.backend: docker` with an empty `docker_forward_env` (safer), or accept the risk:
+  ```sh
+  $HERMES config set plugins.entries.simple-pay.settings.allow_insecure true
+  ```
+- `approvals.mode` must not be `off` and YOLO must be off: payments need a human Yes.
+- The other lines are warnings and don't block.
 
-Run `doctor` again until it says payments are allowed.
+## 3. Add a card
 
-## 4. Add your card
-
-Run this in an SSH terminal on the server. It is interactive only: number, expiry and CVC are read hidden and
-never appear in shell history.
-
-```sh
-$HERMES simple-pay card add
-#   alias:  main
-#   limits: e.g. EUR=20     ← the per-payment cap; use the currency the top-up site charges in
-$HERMES simple-pay card list                    # shows only e.g. "VISA •••• 1234"
-```
-
-A payment in a currency with no limit set is refused. Add more with `$HERMES simple-pay card limits main EUR=20 USD=20`.
-
-## 5. Restart the gateway
-
-The Telegram gateway loads plugins at start. Restart it the way you run it (systemd unit, `hermes gateway`…),
-now and after every `git pull`.
-
-## 6. Run the test from Telegram
-
-Use your **direct chat with the bot**: payments are refused in group chats. Then:
-
-1. Send your mobile top-up prompt. Add one line so the agent knows how to pay, e.g.:
-   > Pay with simple-pay (card "main"); fill everything except the card fields yourself.
-2. The agent fills the phone number and amount with `browser_exec`, then calls `simplepay_prepare`.
-   - **"amount mismatch"**: the page total differs from what the agent expected. It asks you; answer only if
-     the page amount is right.
-   - **"no card fields found"**: the agent can retry with `field_hints`, or the site needs a fix in the
-     plugin (report it, step 7).
-3. A **Yes/No message with buttons** arrives. It shows the site origin in bold, the amount, the card and the
-   agent's description. Check that the origin is the real top-up site, then press **Yes**. You have 5 minutes.
-4. The plugin types the card into the page and submits. If your bank asks, **confirm the payment in your
-   banking app**. The agent keeps waiting via `simplepay_wait` and reports succeeded or failed.
-
-Afterwards, see what was recorded:
+In a terminal on the server (interactive only, digits echo as `*`, a wrong format is asked again):
 
 ```sh
-$HERMES simple-pay history
+$HERMES simple-pay card add          # alias, holder, number, expiry MM/YY, CVC, limits e.g. EUR=20
+$HERMES simple-pay card list
 ```
 
-Things worth checking on the way:
-- the approval text and its language;
-- that no card digits appear anywhere in the Telegram chat;
-- that pressing **No** on a second attempt leaves the page untouched;
-- that repeating the same top-up within 10 minutes is caught as a possible duplicate.
+Limits are per payment and per currency. They don't block: going over shows 🔴 in the prompt.
 
-## 7. Report back through the repo
-
-After the test, send the bot something like:
-
-```text
-Write a test report for the simple-pay plugin to <REPO>/feedback/<YYYY-MM-DD>-mobile-topup.md
-following <REPO>/feedback/TEMPLATE.md: every simplepay_* tool call and its result, the approval text,
-the site URL, the final status, and anything that went wrong or was confusing.
-Never include card data. Then: git -C <REPO> add feedback && git -C <REPO> commit -m "feedback: mobile top-up" && git -C <REPO> push
-```
-
-Pushing needs git credentials for the server user (a deploy key with write access, or `gh auth login`). The
-plugin's tripwire doesn't block the repo, only the card store. I then pull the report, fix what it found and
-push; you `git pull` and restart the gateway (step 5).
-
-## 8. After testing
-
-Use option B only for the test period, then do one of these:
+## 4. Restart and start a fresh session
 
 ```sh
-$HERMES simple-pay card remove main                                        # drop the card
-$HERMES config set plugins.entries.simple-pay.settings.allow_insecure false   # refuse payments again
+$HERMES gateway restart -y --all     # if you use the messaging gateway
 ```
 
-## Optional: dry run without money
+Start a new chat (`/new` in Telegram, or a new `hermes` session): the plugin's agent instructions are fixed when
+a session starts.
 
-`tests/cdp/fixtures` holds fake checkout pages with no real payment provider. Serve them on the server, where
-Hermes' browser runs:
+## 5. Pay
+
+In a direct chat with your bot (payments are refused in group chats), ask for something specific, e.g. "donate
+2.50 EUR to Wikimedia with my card". You get a Yes/No message:
+
+```
+Pay **https://payments.wikimedia.org** 2.50 EUR with MASTERCARD •••• 1234?
+Checks:
+🟢 Site payments.wikimedia.org matches wikimedia.org
+🟢 Secure connection (HTTPS)
+🟢 The page shows the same amount: 2.50 EUR
+…
+Agent's description: Wikimedia Foundation — one-time donation
+```
+
+Check the site in bold, press Yes, and confirm 3-D Secure in your banking app if asked. `$HERMES simple-pay history`
+lists what was paid.
+
+## Updating
+
+```sh
+cd "$REPO" && git pull && find . -name __pycache__ -prune -exec rm -rf {} + && $HERMES gateway restart -y --all
+```
+
+Then start a new chat.
+
+## Troubleshooting
+
+- **Behaviour looks like an old version.** Run `ls -la "$PH/plugins/"`: `simple-pay` must be a link to your
+  clone (see step 1).
+- **The agent refuses or asks extra questions before paying.** Start a new chat. If Hermes' self-improvement added
+  payment rules to its own skills, remove them (`grep -rn -i simplepay "$PH/skills/"`).
+- **"No browser tab for this task"**: the agent must open the checkout page with `browser_exec` first.
+- **CAPTCHA before the card form**: not handled; solve it yourself or pay manually.
+
+## Dry run without money
+
+`tests/cdp/fixtures` holds fake checkout pages. Serve them where Hermes' browser runs:
 
 ```sh
 cd "$REPO/tests/cdp/fixtures"
@@ -147,22 +106,23 @@ python3 -m http.server 8801 --bind 127.0.0.1 &
 python3 -m http.server 8802 --bind 127.0.0.1 &
 ```
 
-Then ask the agent from Telegram to pay on one of these pages. Nothing is charged, and the pages never send
-card data anywhere.
+| Page | URL | Expected |
+|---|---|---|
+| Plain form, 12.50 EUR | `http://127.0.0.1:8801/plain.html` | succeeded |
+| Cross-site card iframe, 1234.56 USD | `http://127.0.0.1:8801/iframe.html?o=http://localhost:8802` | succeeded (🔴 over limit, 🔴 no HTTPS) |
+| Stripe-like iframes + 3DS | `http://127.0.0.1:8801/stripe.html?o=http://localhost:8802` | awaiting_3ds → click "Complete" → succeeded |
 
-| Page | URL | Page total | Expected |
-|---|---|---|---|
-| Plain form | `http://127.0.0.1:8801/plain.html` | 12.50 EUR | succeeded |
-| Card fields in a cross-site iframe | `http://127.0.0.1:8801/iframe.html?o=http://localhost:8802` | 1234.56 USD | refused as over limit, which is also a useful check |
-| Stripe-like 3 iframes + 3DS | `http://127.0.0.1:8801/stripe.html?o=http://localhost:8802` | none (not verified) | awaiting_3ds → click "Complete" → succeeded |
+Fake pages send nothing anywhere and accept any card.
 
-The dry run checks that fields are found, approval works, typing works and limits apply. Fake pages accept
-any typed card, real or not.
+## Reporting problems
+
+Open an issue, or have the agent write a report following [feedback/TEMPLATE.md](../feedback/TEMPLATE.md). Never
+include card data.
 
 ## Removing
 
 ```sh
 $HERMES plugins disable simple-pay
-rm "$PH/plugins/simple-pay"          # the symlink only
+rm "$PH/plugins/simple-pay"          # the link only
 rm -r "$PH/vault/simple-pay"         # card store, key and payment history
 ```

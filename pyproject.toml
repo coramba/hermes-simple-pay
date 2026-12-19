@@ -3,8 +3,13 @@ name = "hermes-simple-pay"
 version = "0.1.0"
 description = "Hermes Agent plugin: pay with a stored card on any checkout page"
 license = "MIT"
+readme = "README.md"
+authors = [{ name = "coramba" }]
 requires-python = ">=3.12"
 dependencies = ["cryptography", "websockets"]
+
+[project.urls]
+Repository = "https://github.com/coramba/hermes-simple-pay"
 
 [project.optional-dependencies]
 keychain = ["keyring"]

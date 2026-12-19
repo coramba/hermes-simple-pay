@@ -2,20 +2,34 @@
 
 A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin. Add a card once from the server CLI;
 the agent can then pay with it on any checkout page it has open, after a Yes/No confirmation from you for each
-payment. You confirm 3-D Secure in your banking app. Card data never reaches the model, the logs or screenshots.
+payment. You confirm 3-D Secure in your banking app. It is built so that card data stays out of the model, the
+logs and screenshots, within the limits described under [Security model](#security-model).
 
 **For individual use only.** Payments are refused in group, channel and thread chats.
+
+> [!WARNING]
+> **Disclaimer.** This tool is meant to simplify small, everyday payments and deliberately puts convenience
+> before security. An AI agent drives a real browser with your real card, and things can go wrong: a wrong
+> amount, a wrong or fraudulent recipient, a duplicate payment, a prompt-injected agent, or a compromised host.
+> **You use it entirely at your own risk and accept all possible risks. The developer bears no responsibility
+> for any losses or damage of any kind.** The software is provided "as is", without warranty (see [LICENSE](LICENSE)).
+>
+> Use only a card with a small budget and **no overdraft or credit line**, such as a prepaid or virtual card
+> topped up with an amount you can afford to lose.
 
 ## Install
 
 ```sh
 hermes -p <profile> plugins install https://github.com/coramba/hermes-simple-pay --yes-deps
 hermes -p <profile> plugins enable simple-pay
-hermes -p <profile> simple-pay card add      # interactive; number, expiry and CVC are read hidden
+hermes -p <profile> simple-pay card add      # interactive; digits are echoed as *
 hermes -p <profile> simple-pay doctor        # must report no blocking problems
 ```
 
-For a test setup that runs from a git clone, see [docs/INSTALL-server.md](docs/INSTALL-server.md).
+To run it from a git clone (handy for updates and testing), see [docs/INSTALL-server.md](docs/INSTALL-server.md).
+
+Requirements: Hermes Agent with its built-in `browser_exec` browser on the same host (tested with Hermes 1.0.6,
+Python 3.14), `plugins.isolation: in_process` (the default), and approvals not turned off.
 
 Cards belong to a profile: they are stored encrypted in `<HERMES_HOME>/vault/simple-pay/`.
 
@@ -41,6 +55,11 @@ and there are no daily or cumulative limits.
 
 Each quote is single-use. Every payment is logged with masked data only (`hermes simple-pay history`).
 
+**Agent instructions.** The plugin adds a short section to the agent's system prompt (and its tool descriptions):
+your request to pay is the authorization and the Yes/No prompt is the final check, so the agent should not stop
+over details it cannot verify (missing recipient details, merchant terms…), but list them in the prompt instead.
+If you prefer a more cautious agent, remove the `register_system_prompt_section` call in `__init__.py`.
+
 ## Security model
 
 - The card store is AES-256-GCM encrypted; the key is a 0600 file next to it, or in the OS keychain
@@ -60,6 +79,18 @@ Residual risk:
 - `hermes profile create --clone-all` copies `vault/`, card store included, into the new profile.
 - "always"/"session" answers to a payment prompt are stored by Hermes but never match a later payment (each
   rule key is per quote); they only accumulate in the allowlist.
+
+## Known limitations
+
+- CAPTCHAs and bot checks before the card form are not handled: solve them yourself (e.g. in your own browser via
+  Hermes' `/browser connect`) or pay manually.
+- Success, failure and 3-D Secure are recognised from page text and URLs, so an unusual result page may be
+  reported as `unknown` (the agent then looks at the page) or, rarely, misread.
+- Card fields in an iframe on the same host but a different port, and unusual custom card widgets, may not be
+  found; the agent can pass `field_hints`.
+- `simplepay_wait` keeps its timer in memory: after a Hermes restart it only reports the last known status.
+- Telegram shows about 500 characters of the approval text; the checks come first, so a long description is cut.
+- Expiry with separate month/year `<select>` lists is set via JavaScript (the card number and CVC are always typed).
 
 ## Config
 
