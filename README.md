@@ -15,19 +15,6 @@ Add a card once from the server CLI. The agent can then pay with it on any check
 answer **Yes** to a short confirmation in Telegram, the CLI or any other Hermes channel. 3-D Secure is confirmed in
 your banking app as usual.
 
-```
-Pay **https://payments.wikimedia.org** 2.50 EUR with MASTERCARD •••• 1234?
-Checks:
-🟢 Site payments.wikimedia.org matches wikimedia.org
-🟢 Secure connection (HTTPS)
-🟢 The page shows the same amount: 2.50 EUR
-🟢 Within the card limit of 20 EUR
-🟢 Card not expired
-🟢 No similar payment recently
-Agent's description: Wikimedia Foundation — one-time donation
-                                              [ Allow once ]   [ Deny ]
-```
-
 > [!WARNING]
 > **Disclaimer.** This tool is meant to simplify small, everyday payments and deliberately puts convenience
 > before security. An AI agent drives a real browser with your real card, and things can go wrong: a wrong
@@ -72,8 +59,23 @@ In a private chat with Hermes (Telegram, CLI…):
 
 > Donate 2.50 EUR to Wikimedia with my card.
 
-The agent opens the page and fills in the details. You then get the Yes/No prompt shown above. Press **Yes**,
-confirm in your banking app if your bank asks, and the agent reports the result.
+The agent opens the page and fills in the details, then asks you to confirm:
+
+```
+Pay **https://payments.wikimedia.org** 2.50 EUR with MASTERCARD •••• 1234?
+Checks:
+🟢 Site payments.wikimedia.org matches wikimedia.org
+🟢 Secure connection (HTTPS)
+🟢 The page shows the same amount: 2.50 EUR
+🟢 Within the card limit of 20 EUR
+🟢 Card not expired
+🟢 No similar payment recently
+Agent's description: Wikimedia Foundation — one-time donation
+                                              [ Allow once ]   [ Deny ]
+```
+
+Check the site in bold, press **Yes**, confirm in your banking app if your bank asks, and the agent reports the
+result. 🟡 means something couldn't be checked, 🔴 that a check failed; you can still decide either way.
 
 ## ✨ Features
 
