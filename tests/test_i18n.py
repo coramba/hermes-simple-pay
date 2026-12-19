@@ -22,7 +22,7 @@ def test_resolve_lang(monkeypatch):
     assert i18n.resolve_lang("xx", None) == "sl"
     monkeypatch.setenv("HERMES_LANGUAGE", "sk")
     assert i18n.resolve_lang() == "sk"
-    monkeypatch.setattr(i18n, "_hermes_display_language", lambda: "fr")
+    monkeypatch.setattr(i18n, "_hermes_display_language", lambda: "ja")
     monkeypatch.delenv("HERMES_LANGUAGE")
     assert i18n.resolve_lang() == "en"
 

@@ -14,7 +14,7 @@ _RULES = ("Never type card data yourself and never ask the user for card numbers
           "fills them from the stored card. Pass the user's conversation language as `language` (e.g. 'en', 'ru'). "
           + POLICY)
 
-_LANGUAGE = {"type": "string", "description": "The user's conversation language code, e.g. en, ru, uk, de, sl, sk."}
+_LANGUAGE = {"type": "string", "description": "The user's conversation language code, e.g. en, ru, uk, de, sl, sk, fr, it."}
 
 SCHEMAS = {
     "simplepay_cards": {
