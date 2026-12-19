@@ -1,0 +1,13 @@
+"""Hermes plugin entry point, loaded as package hermes_plugins.<slug>."""
+
+
+def register(ctx):
+    # imported here so pytest can import this file without a parent package
+    from .simple_pay import cli, hooks, schemas, tools
+
+    tools._getter = ctx.get_config
+    ctx.register_cli_command("simple-pay", "Stored-card payments", cli.setup, cli.handle)
+    for name, handler in tools.HANDLERS.items():
+        ctx.register_tool(name, "simple-pay", schemas.SCHEMAS[name], handler, emoji="💳")
+    for hook in ("pre_tool_call", "post_approval_response", "transform_tool_result"):
+        ctx.register_hook(hook, getattr(hooks, hook))

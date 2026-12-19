@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8">
+<input id="i" style="width:300px">
+<script>
+  const f = new URLSearchParams(location.search).get('f');
+  Object.assign(i, {number: {name: 'cardnumber', autocomplete: 'cc-number', placeholder: '1234 1234 1234 1234'},
+                    exp: {name: 'exp-date', autocomplete: 'cc-exp', placeholder: 'MM / YY'},
+                    cvc: {name: 'cvc', autocomplete: 'cc-csc', placeholder: 'CVC'}}[f]);
+  i.inputMode = 'numeric';
+  if (f === 'number') i.oninput = () => { i.value = i.value.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 '); };
+</script>

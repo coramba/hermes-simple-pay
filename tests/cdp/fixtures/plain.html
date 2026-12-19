@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Checkout</title>
+<form id="f">
+  <input name="search" placeholder="Search">
+  <label>Card number <input autocomplete="cc-number" name="num"></label>
+  <label>Expiry <input autocomplete="cc-exp" name="exp" placeholder="MM/YY"></label>
+  <label>CVC <input autocomplete="cc-csc" name="cvc"></label>
+  <label>Name <input autocomplete="cc-name" name="holder"></label>
+  <button type="submit">Pay 12,50 €</button>
+</form>
+<script>
+  window.keys = [];
+  addEventListener('keydown', e => keys.push([e.isTrusted, e.timeStamp]), true);
+  f.onsubmit = e => { e.preventDefault(); location = 'success.html'; };
+</script>

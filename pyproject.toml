@@ -1,0 +1,15 @@
+[project]
+name = "hermes-simple-pay"
+version = "0.1.0"
+description = "Hermes Agent plugin: pay with a stored card on any checkout page"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["cryptography", "websockets"]
+
+[project.optional-dependencies]
+keychain = ["keyring"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"

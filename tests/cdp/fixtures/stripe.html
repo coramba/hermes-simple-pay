@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Checkout</title>
+<style>iframe { display: block; width: 320px; height: 40px; border: 0; margin: 10px; }</style>
+<iframe name="__privateStripeFrame1" data-f="number"></iframe>
+<div style="display:flex"><iframe name="__privateStripeFrame2" data-f="exp"></iframe><iframe name="__privateStripeFrame3" data-f="cvc"></iframe></div>
+<button id="pay">Pay</button>
+<script>
+  const o = new URLSearchParams(location.search).get('o');
+  for (const f of document.querySelectorAll('iframe')) f.src = o + '/field.html?f=' + f.dataset.f;
+  pay.onclick = () => { location = 'acs/challenge.html'; };
+</script>

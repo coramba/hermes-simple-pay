@@ -1,0 +1,14 @@
+name: simple-pay
+version: 0.1.0
+description: Pay with a stored card on any checkout page, with a Yes/No confirmation per payment.
+author: coramba
+license: MIT
+provides_tools:
+  - simplepay_cards
+  - simplepay_prepare
+  - simplepay_pay
+  - simplepay_wait
+provides_hooks:
+  - pre_tool_call
+  - post_approval_response
+  - transform_tool_result

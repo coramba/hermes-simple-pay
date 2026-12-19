@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Checkout</title>
+<div style="height:300px">Shipping…</div>
+<iframe id="card" style="margin-left:40px;width:400px;height:200px;border:3px solid #ccc"></iframe>
+<button id="pay">Pay $1,234.56</button>
+<script>
+  card.src = new URLSearchParams(location.search).get('o') + '/card.html';
+  pay.onclick = () => { location = 'success.html'; };
+</script>
