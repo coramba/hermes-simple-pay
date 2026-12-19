@@ -18,7 +18,7 @@ def tty(monkeypatch):
     def feed(inputs, secrets):
         inputs, secrets = iter(inputs), iter(secrets)
         monkeypatch.setattr("builtins.input", lambda prompt="": next(inputs))
-        monkeypatch.setattr("getpass.getpass", lambda prompt="": next(secrets))
+        monkeypatch.setattr(cli, "_masked", lambda prompt="": next(secrets))
     return feed
 
 
@@ -46,16 +46,16 @@ def test_card_add_list_default_limits_remove(tty, capsys):
     assert a.alias == "personal" and a.default
 
 
-def test_card_add_rejects_bad_input(tty, capsys):
-    tty(["x", "h"], ["4242424242424241"])
-    assert run("card", "add") == 1
-    tty(["x", "h"], ["4242424242424242", "01/20"])
-    assert run("card", "add") == 1
-    tty(["x", "h"], ["378282246310005", "01/99", "123"])
-    assert run("card", "add") == 1
+def test_card_add_reasks_bad_input(tty, capsys):
+    tty(["", "x", "h", "20", "EUR=20"], ["4242424242424241", "4242424242424242", "13/30", "01/20", "12/99", "12", "123"])
+    assert run("card", "add") == 0
     err = capsys.readouterr().err
-    assert "4242424242424241" not in err and "378282246310005" not in err
-    assert store.load() == []
+    for key in ("error.alias_empty", "error.invalid_pan", "error.invalid_expiry", "error.card_expired",
+                "error.invalid_cvc", "error.invalid_limits"):
+        assert cli.t(key, n=3, card="VISA •••• 4242") in err
+    assert "4242424242424241" not in err
+    [c] = store.load()
+    assert (c.alias, c.exp_month, c.exp_year, c.cvc, c.limits) == ("x", 12, 2099, "123", {"EUR": "20"})
 
 
 def test_card_add_requires_tty(monkeypatch):

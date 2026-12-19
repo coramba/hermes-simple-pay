@@ -1,9 +1,9 @@
 {
   "cli.prompt.alias": "Názov karty (napr. osobná): ",
   "cli.prompt.holder": "Meno držiteľa karty: ",
-  "cli.prompt.pan": "Číslo karty (skryté): ",
-  "cli.prompt.expiry": "Platnosť MM/RR (skrytá): ",
-  "cli.prompt.cvc": "CVC (skryté): ",
+  "cli.prompt.pan": "Číslo karty: ",
+  "cli.prompt.expiry": "Platnosť MM/RR: ",
+  "cli.prompt.cvc": "CVC: ",
   "cli.prompt.limits": "Limity na platbu, napr. EUR=100 USD=50 (prázdne = žiadne, platby zamietnuté): ",
   "cli.interactive_only": "card add funguje len interaktívne: spustite ho v termináli.",
   "cli.cancelled": "Zrušené.",

@@ -1,9 +1,9 @@
 {
   "cli.prompt.alias": "Card alias (e.g. personal): ",
   "cli.prompt.holder": "Cardholder name: ",
-  "cli.prompt.pan": "Card number (hidden): ",
-  "cli.prompt.expiry": "Expiry MM/YY (hidden): ",
-  "cli.prompt.cvc": "CVC (hidden): ",
+  "cli.prompt.pan": "Card number: ",
+  "cli.prompt.expiry": "Expiry MM/YY: ",
+  "cli.prompt.cvc": "CVC: ",
   "cli.prompt.limits": "Per-payment limits, e.g. EUR=100 USD=50 (empty = none, payments refused): ",
   "cli.interactive_only": "card add is interactive only: run it in a terminal.",
   "cli.cancelled": "Cancelled.",

@@ -1,9 +1,9 @@
 {
   "cli.prompt.alias": "Назва картки (наприклад, особиста): ",
   "cli.prompt.holder": "Ім'я власника картки: ",
-  "cli.prompt.pan": "Номер картки (прихований): ",
-  "cli.prompt.expiry": "Термін дії ММ/РР (прихований): ",
-  "cli.prompt.cvc": "CVC (прихований): ",
+  "cli.prompt.pan": "Номер картки: ",
+  "cli.prompt.expiry": "Термін дії ММ/РР: ",
+  "cli.prompt.cvc": "CVC: ",
   "cli.prompt.limits": "Ліміти на платіж, наприклад EUR=100 USD=50 (порожньо = немає, платежі заборонені): ",
   "cli.interactive_only": "card add працює лише інтерактивно: запустіть у терміналі.",
   "cli.cancelled": "Скасовано.",

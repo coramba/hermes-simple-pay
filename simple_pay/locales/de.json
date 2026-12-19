@@ -1,9 +1,9 @@
 {
   "cli.prompt.alias": "Kartenname (z. B. privat): ",
   "cli.prompt.holder": "Name des Karteninhabers: ",
-  "cli.prompt.pan": "Kartennummer (verborgen): ",
-  "cli.prompt.expiry": "Ablaufdatum MM/JJ (verborgen): ",
-  "cli.prompt.cvc": "CVC (verborgen): ",
+  "cli.prompt.pan": "Kartennummer: ",
+  "cli.prompt.expiry": "Ablaufdatum MM/JJ: ",
+  "cli.prompt.cvc": "CVC: ",
   "cli.prompt.limits": "Limits pro Zahlung, z. B. EUR=100 USD=50 (leer = keine, Zahlungen abgelehnt): ",
   "cli.interactive_only": "card add ist nur interaktiv möglich: im Terminal ausführen.",
   "cli.cancelled": "Abgebrochen.",

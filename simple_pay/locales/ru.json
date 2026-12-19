@@ -1,9 +1,9 @@
 {
   "cli.prompt.alias": "Название карты (например, личная): ",
   "cli.prompt.holder": "Имя держателя карты: ",
-  "cli.prompt.pan": "Номер карты (скрыт): ",
-  "cli.prompt.expiry": "Срок действия ММ/ГГ (скрыт): ",
-  "cli.prompt.cvc": "CVC (скрыт): ",
+  "cli.prompt.pan": "Номер карты: ",
+  "cli.prompt.expiry": "Срок действия ММ/ГГ: ",
+  "cli.prompt.cvc": "CVC: ",
   "cli.prompt.limits": "Лимиты на платёж, например EUR=100 USD=50 (пусто = нет, платежи запрещены): ",
   "cli.interactive_only": "card add работает только интерактивно: запустите в терминале.",
   "cli.cancelled": "Отменено.",

@@ -1,6 +1,6 @@
 """`hermes simple-pay ...`: card management, key backend, history and doctor. Prints masked data only."""
 
-import getpass
+import os
 import sys
 from datetime import datetime
 
@@ -76,32 +76,77 @@ def _fmt_limits(limits: dict) -> str:
     return ", ".join(f"{c} {v}" for c, v in sorted(limits.items())) or t("cli.no_limits")
 
 
+def _masked(prompt: str) -> str:
+    """Read a line echoing digits as '*' and anything else (e.g. '/', spaces) as typed."""
+    import termios
+    import tty
+    fd, chars = sys.stdin.fileno(), []
+    old = termios.tcgetattr(fd)
+    print(prompt, end="", flush=True)
+    try:
+        tty.setraw(fd)
+        while (ch := os.read(fd, 1).decode(errors="ignore")) not in ("\r", "\n"):
+            if ch in ("\x03", "\x04"):
+                raise KeyboardInterrupt
+            if ch in ("\x7f", "\b"):
+                if chars:
+                    chars.pop()
+                    print("\b \b", end="", flush=True)
+            elif ch.isprintable():
+                chars.append(ch)
+                print("*" if ch.isdigit() else ch, end="", flush=True)
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old)
+        print()
+    return "".join(chars)
+
+
+def _ask(read, prompt_key: str, parse):
+    """Re-ask until `parse` accepts the answer (it raises Refuse otherwise)."""
+    while True:
+        try:
+            return parse(read(t(prompt_key)))
+        except Refuse as e:
+            print(t(e.key, **e.vars), file=sys.stderr)
+
+
 def card_add(args) -> None:
     if not sys.stdin.isatty():
         raise Refuse("cli.interactive_only")
     all_cards = store.load()
-    alias = input(t("cli.prompt.alias")).strip()
-    if not alias:
-        raise Refuse("error.alias_empty")
-    if any(c.alias == alias for c in all_cards):
-        raise Refuse("error.alias_exists", alias=alias)
-    holder = input(t("cli.prompt.holder")).strip()
-    pan = cards.digits(getpass.getpass(t("cli.prompt.pan")))
-    if not cards.luhn(pan):
-        raise Refuse("error.invalid_pan")
-    expiry = cards.parse_expiry(getpass.getpass(t("cli.prompt.expiry")))
-    if expiry is None:
-        raise Refuse("error.invalid_expiry")
-    card = cards.Card(alias=alias, holder=holder, pan=pan, exp_month=expiry[0], exp_year=expiry[1], cvc="",
+
+    def alias(s):
+        if not (s := s.strip()):
+            raise Refuse("error.alias_empty")
+        if any(c.alias == s for c in all_cards):
+            raise Refuse("error.alias_exists", alias=s)
+        return s
+
+    def pan(s):
+        if not cards.luhn(s := cards.digits(s)):
+            raise Refuse("error.invalid_pan")
+        return s
+
+    def expiry(s):
+        if (e := cards.parse_expiry(s)) is None:
+            raise Refuse("error.invalid_expiry")
+        card.exp_month, card.exp_year = e
+        if cards.is_expired(card):
+            raise Refuse("error.card_expired", card=card.label)
+
+    def cvc(s):
+        if not cards.cvc_ok(s := s.strip(), card.brand):
+            raise Refuse("error.invalid_cvc", n=4 if card.brand == "amex" else 3)
+        return s
+
+    card = cards.Card(alias=_ask(input, "cli.prompt.alias", alias), holder=input(t("cli.prompt.holder")).strip(),
+                      pan=_ask(_masked, "cli.prompt.pan", pan), exp_month=0, exp_year=0, cvc="",
                       default=not all_cards)
-    if cards.is_expired(card):
-        raise Refuse("error.card_expired", card=card.label)
-    card.cvc = getpass.getpass(t("cli.prompt.cvc")).strip()
-    if not cards.cvc_ok(card.cvc, card.brand):
-        raise Refuse("error.invalid_cvc", n=4 if card.brand == "amex" else 3)
-    card.limits = parse_limits(input(t("cli.prompt.limits")).split())
+    _ask(_masked, "cli.prompt.expiry", expiry)
+    card.cvc = _ask(_masked, "cli.prompt.cvc", cvc)
+    card.limits = _ask(input, "cli.prompt.limits", lambda s: parse_limits(s.split()))
     store.save(all_cards + [card])
-    print(t("cli.card_added", card=card.label, alias=alias))
+    print(t("cli.card_added", card=card.label, alias=card.alias))
 
 
 def card_list(args) -> None:

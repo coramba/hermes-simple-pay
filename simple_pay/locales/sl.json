@@ -1,9 +1,9 @@
 {
   "cli.prompt.alias": "Ime kartice (npr. osebna): ",
   "cli.prompt.holder": "Ime imetnika kartice: ",
-  "cli.prompt.pan": "Številka kartice (skrita): ",
-  "cli.prompt.expiry": "Veljavnost MM/LL (skrita): ",
-  "cli.prompt.cvc": "CVC (skrit): ",
+  "cli.prompt.pan": "Številka kartice: ",
+  "cli.prompt.expiry": "Veljavnost MM/LL: ",
+  "cli.prompt.cvc": "CVC: ",
   "cli.prompt.limits": "Omejitve na plačilo, npr. EUR=100 USD=50 (prazno = brez, plačila zavrnjena): ",
   "cli.interactive_only": "card add deluje samo interaktivno: zaženite ga v terminalu.",
   "cli.cancelled": "Preklicano.",
