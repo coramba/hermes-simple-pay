@@ -15,7 +15,7 @@ _RESOLVE = """const R = sel => { let d = document, e = null, x = 0, y = 0;
   }
   return {e, x, y}; };"""
 
-_PAY = r"/pay|bezahl|zahlen|kaufen|оплат|сплат|купить|plač|zaplat|pagar|paga|płac|zapłać|buy|order|purchase|checkout|submit|confirm|bestätig|подтверд/i"
+_PAY = r"/pay|bezahl|zahlen|kaufen|оплат|сплат|купить|plač|zaplat|pagar|paga|płac|zapłać|buy|order|purchase|checkout|submit|confirm|bestätig|подтверд|donat|spende|пожертв|пожертву|darova|daruj|donner|donar|dona/i"
 
 _DETECT_JS = """(hints, submitHint) => {
   const RX = {
@@ -31,7 +31,8 @@ _DETECT_JS = """(hints, submitHint) => {
   const psp = /stripe|adyen|braintree|checkout\\.com|mollie|worldpay|paypal/i.test(location.hostname + ' ' + window.name) ? 5 : 0;
   const top = window === window.top ? 5 : 0;
   const vis = e => { const r = e.getBoundingClientRect(), s = e.ownerDocument.defaultView.getComputedStyle(e);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.disabled; };
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0' && !e.disabled
+      && e.tabIndex >= 0 && e.getAttribute('aria-hidden') !== 'true'; };  // skips autofill decoys (Adyen acDtField)
   const css = e => { const parts = [];
     for (; e && e !== e.ownerDocument.documentElement; e = e.parentElement) {
       if (e.id && e.ownerDocument.querySelectorAll('#' + CSS.escape(e.id)).length === 1) { parts.unshift('#' + CSS.escape(e.id)); break; }

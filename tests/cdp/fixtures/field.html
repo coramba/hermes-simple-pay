@@ -1,5 +1,8 @@
 <!doctype html><meta charset="utf-8">
 <input id="i" style="width:300px">
+<!-- Adyen-style autofill decoys: must never be picked as card fields -->
+<input autocomplete="cc-exp" name="cc-exp" tabindex="-1" aria-hidden="true" style="position:fixed;left:-5px;top:0;width:5px;opacity:0">
+<input autocomplete="cc-name" name="cc-name" tabindex="-1" aria-hidden="true" style="position:fixed;left:-5px;top:0;width:5px;opacity:0">
 <script>
   const f = new URLSearchParams(location.search).get('f');
   Object.assign(i, {number: {name: 'cardnumber', autocomplete: 'cc-number', placeholder: '1234 1234 1234 1234'},
