@@ -50,7 +50,8 @@ def checks(q) -> list[str]:
 def approval_message(q) -> str:
     title = i18n.t("approval.title", q.lang, origin=q.origin, amount=q.amount, currency=q.currency, card=q.card_label)
     desc = i18n.t("approval.description", q.lang, text=_short(" — ".join(filter(None, (q.merchant, q.description)))))
-    return "\n".join([title, desc, i18n.t("approval.checks", q.lang), *checks(q)])
+    # checks before the description: Telegram cuts the approval reason at ~500 chars
+    return "\n".join([title, i18n.t("approval.checks", q.lang), *checks(q), desc])
 
 
 def pre_tool_call(tool_name, args, tool_call_id=None, task_id=None, **_):

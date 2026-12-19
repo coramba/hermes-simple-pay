@@ -23,12 +23,13 @@ def test_plain_form_fill_trusted_and_success(open_page, origins):
     assert fields.signature() == find_fields(page).signature()
     assert page_total(page) == (Decimal("12.50"), "EUR")
 
+    call_on(page, fields.refs["name"], "e => { e.value = 'Den'; }")  # prefilled: typing must replace it
     mask.apply(page, fields)
     humanize.fill(page, fields, CARD)  # default 60-180 ms delays
     assert values(page, fields) == {"number": "4242424242424242", "exp": "12/30", "cvc": "123", "name": "Jane Doe"}
 
     keys = page.evaluate(page.session, "keys")
-    assert len(keys) == 16 + 5 + 3 + 8 and all(trusted for trusted, _ in keys)
+    assert len(keys) == 4 + 16 + 5 + 3 + 8 and all(trusted for trusted, _ in keys)
     gaps = [b[1] - a[1] for a, b in zip(keys, keys[1:])]
     assert min(gaps) >= 50
 

@@ -58,6 +58,14 @@ def _press(page, key, code, vk):
     page.send("Input.dispatchKeyEvent", {"type": "keyUp", **params}, page.session)
 
 
+def _select_all(page):
+    """Ctrl+A, so typing replaces a value the field already holds (e.g. a name the agent filled)."""
+    params = {"key": "a", "code": "KeyA", "windowsVirtualKeyCode": 65, "modifiers": 2}
+    page.send("Input.dispatchKeyEvent", {"type": "rawKeyDown", "commands": ["selectAll"], **params}, page.session)
+    page.send("Input.dispatchKeyEvent", {"type": "keyUp", **params}, page.session)
+    time.sleep(random.uniform(0.06, 0.15))
+
+
 def type_text(page, text, delay_ms=(60, 180)):
     digits = 0
     for i, ch in enumerate(text):
@@ -88,6 +96,7 @@ def fill(page, fields, values, delay_ms=(60, 180)):
             _press(page, "Escape", "Escape", 27)  # close the native popup, then pick the option
             ok = call_on(page, ref, _SELECT_JS, "".join(filter(str.isdigit, value)))
         else:
+            _select_all(page)
             type_text(page, value, delay_ms)
             got = call_on(page, ref, "e => [(e.value.match(/\\d/g) || []).length, e.value.trim().length]")
             ok = got and (got[1] == len(value.strip()) if kind == "name" else got[0] == sum(map(str.isdigit, value)))

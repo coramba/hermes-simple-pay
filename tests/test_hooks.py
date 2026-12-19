@@ -34,10 +34,10 @@ def test_approve_message(ok_env):
     assert r["action"] == "approve" and r["rule_key"] == f"simplepay:{q.id}"
     lines = r["message"].split("\n")
     assert lines[0] == "Pay **https://shop.test** 12.50 EUR with VISA •••• 4242?"
-    assert lines[1].startswith("Agent's description: Shop evil.test — Socks") and "**" not in lines[1]
-    assert len(lines[1]) <= len("Agent's description: ") + 60
-    assert lines[2:] == ["Checks:", "🟢 Secure connection (HTTPS)", "🟡 No card limit set for EUR",
-                         "🔴 The page shows 12.50 EUR, but the agent said 10 EUR"]
+    assert lines[1:5] == ["Checks:", "🟢 Secure connection (HTTPS)", "🟡 No card limit set for EUR",
+                          "🔴 The page shows 12.50 EUR, but the agent said 10 EUR"]
+    assert lines[5].startswith("Agent's description: Shop evil.test — Socks") and "**" not in lines[5]
+    assert len(lines[5]) <= len("Agent's description: ") + 60
     assert q.state == "pending" and q.tool_call_id == "c1"
 
 
