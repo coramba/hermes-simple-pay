@@ -31,7 +31,8 @@ SCHEMAS = {
             "visible; (2) call simplepay_prepare; (3) call simplepay_pay with the quote_id (the user gets a Yes/No "
             "prompt); (4) on status awaiting_3ds tell the user to confirm the payment in their banking app, then "
             "call simplepay_wait until it returns a final status. "
-            "Pass `expected_site`: where the user placed the order or the shop the user named. The plugin checks "
+            "Pass `expected_site`: the shop's own site where the user placed the order or the shop the user named "
+            "(e.g. wikimedia.org), NEVER the payment page or payment provider. The plugin checks "
             "site, HTTPS, amount, card limit, expiry and duplicates and lists the results in the Yes/No prompt; they "
             "never block, the user decides. Do not ask the user about mismatches, duplicates or limits yourself. "
             "If card fields are not found, pass field_hints / submit_hint. " + _RULES),
@@ -44,8 +45,8 @@ SCHEMAS = {
                 "description": {"type": "string", "description": "What is being bought, briefly."},
                 "card": {"type": "string", "description": "Card alias from simplepay_cards; default card if omitted."},
                 "expected_site": {"type": "string",
-                                  "description": "Domain or URL where the user placed the order / the shop they named, "
-                                                 "e.g. shop.example; compared with the checkout page."},
+                                  "description": "The shop's own domain where the order was placed / the shop the user "
+                                                 "named, e.g. shop.example. Never the payment page or provider."},
                 "language": _LANGUAGE,
                 "submit_hint": {"type": "string",
                                 "description": "CSS selector or button text of the pay button, if not found."},

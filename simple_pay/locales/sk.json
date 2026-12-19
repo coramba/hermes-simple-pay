@@ -32,6 +32,7 @@
   "check.site_ok": "Stránka {host} zodpovedá {expected}",
   "check.site_mismatch": "Stránka {host} nezodpovedá {expected}",
   "check.site_unchecked": "Príjemca nie je overený: agent neuviedol, kde bola objednávka zadaná",
+  "check.site_psp": "Platobná stránka {psp} ({host}): obchod sa z adresy nedá overiť",
   "check.https_ok": "Zabezpečené pripojenie (HTTPS)",
   "check.https_fail": "Nezabezpečené pripojenie (nie HTTPS)",
   "check.amount_ok": "Stránka ukazuje rovnakú sumu: {amount} {currency}",

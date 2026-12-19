@@ -32,6 +32,7 @@
   "check.site_ok": "Website {host} passt zu {expected}",
   "check.site_mismatch": "Website {host} passt nicht zu {expected}",
   "check.site_unchecked": "Empfänger nicht geprüft: Der Agent hat nicht angegeben, wo bestellt wurde",
+  "check.site_psp": "Zahlungsseite von {psp} ({host}): der Shop ist an der Adresse nicht erkennbar",
   "check.https_ok": "Sichere Verbindung (HTTPS)",
   "check.https_fail": "Keine sichere Verbindung (kein HTTPS)",
   "check.amount_ok": "Die Seite zeigt denselben Betrag: {amount} {currency}",

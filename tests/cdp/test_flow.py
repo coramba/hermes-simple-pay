@@ -123,7 +123,13 @@ def test_expected_site(open_page, origins, setup):
     ("https://www.shop.example", "shop.example", "ok"),
     ("https://pay.shop.example", "https://www.shop.example/cart", "ok"),
     ("https://shop.example", "checkout.shop.example", "ok"),
+    ("https://payments.wikimedia.org", "donate.wikimedia.org", "ok"),
+    ("https://shop.co.uk", "pay.shop.co.uk", "ok"),
     ("https://evilshop.example", "shop.example", "fail"),
+    ("https://shop-wikimedia.org", "wikimedia.org", "fail"),
+    ("https://other.co.uk", "shop.co.uk", "fail"),
+    ("https://checkout.stripe.com", "shop.example", "warn"),
+    ("https://www.paypal.com", "", "warn"),
     ("https://shop.example", "", "warn"),
 ])
 def test_site_check(origin, expected, level):

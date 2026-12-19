@@ -32,6 +32,7 @@
   "check.site_ok": "Сайт {host} збігається з {expected}",
   "check.site_mismatch": "Сайт {host} не збігається з {expected}",
   "check.site_unchecked": "Отримувача не перевірено: агент не вказав, де оформлено замовлення",
+  "check.site_psp": "Платіжна сторінка {psp} ({host}): магазин за адресою не перевірити",
   "check.https_ok": "Захищене з'єднання (HTTPS)",
   "check.https_fail": "Незахищене з'єднання (не HTTPS)",
   "check.amount_ok": "Сума на сторінці збігається: {amount} {currency}",

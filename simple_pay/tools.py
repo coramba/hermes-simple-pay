@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import time
 from contextlib import suppress
 from urllib.parse import urlsplit
@@ -83,13 +84,33 @@ def _host(site: str) -> str:
     return (urlsplit(site if "//" in site else "//" + site).hostname or "").removeprefix("www.")
 
 
+# Hosted payment pages: the shop can't be confirmed from their address.
+_PSPS = {"stripe.com": "Stripe", "paypal.com": "PayPal", "adyen.com": "Adyen", "mollie.com": "Mollie",
+         "checkout.com": "Checkout.com", "braintreegateway.com": "Braintree", "worldpay.com": "Worldpay",
+         "klarna.com": "Klarna", "revolut.com": "Revolut", "squareup.com": "Square", "square.link": "Square",
+         "paddle.com": "Paddle", "lemonsqueezy.com": "Lemon Squeezy", "shopify.com": "Shopify",
+         "sumup.com": "SumUp", "payu.com": "PayU", "przelewy24.pl": "Przelewy24", "gopay.com": "GoPay",
+         "monei.com": "MONEI", "redsys.es": "Redsys", "nexi.it": "Nexi", "saferpay.com": "Saferpay",
+         "datatrans.com": "Datatrans", "payrexx.com": "Payrexx", "wise.com": "Wise"}
+
+
+def _domain(host: str) -> str:
+    """Main domain: shop.example for pay.shop.example; keeps 3 labels for co.uk-style suffixes."""
+    parts = host.split(".")
+    n = 3 if len(parts) > 2 and re.fullmatch(r"(co|com|org|net|gov|ac|edu)\.[a-z]{2}", ".".join(parts[-2:])) else 2
+    return ".".join(parts[-n:])
+
+
 def _site_check(origin, expected):
-    """ok when the page host equals the expected site or one is a subdomain of the other."""
-    if not expected:
+    """ok when page and expected site share a main domain; warn on a known payment provider or no expected site."""
+    host, want = _host(origin), _host(expected) if expected else ""
+    if want and _domain(host) == _domain(want):
+        return "ok", "check.site_ok", {"host": host, "expected": expected}
+    if psp := _PSPS.get(_domain(host)):
+        return "warn", "check.site_psp", {"host": host, "psp": psp}
+    if not want:
         return "warn", "check.site_unchecked", {}
-    a, b = _host(origin), _host(expected)
-    ok = bool(a and b) and (a == b or a.endswith("." + b) or b.endswith("." + a))
-    return "ok" if ok else "fail", "check.site_ok" if ok else "check.site_mismatch", {"host": a, "expected": expected}
+    return "fail", "check.site_mismatch", {"host": host, "expected": expected}
 
 
 @_safe

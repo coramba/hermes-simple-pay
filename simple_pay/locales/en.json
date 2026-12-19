@@ -32,6 +32,7 @@
   "check.site_ok": "Site {host} matches {expected}",
   "check.site_mismatch": "Site {host} does not match {expected}",
   "check.site_unchecked": "Recipient not checked: the agent did not say where the order was placed",
+  "check.site_psp": "Payment page of {psp} ({host}): the shop can't be confirmed from the address",
   "check.https_ok": "Secure connection (HTTPS)",
   "check.https_fail": "No secure connection (not HTTPS)",
   "check.amount_ok": "The page shows the same amount: {amount} {currency}",

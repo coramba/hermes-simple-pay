@@ -32,6 +32,7 @@
   "check.site_ok": "Spletno mesto {host} se ujema z {expected}",
   "check.site_mismatch": "Spletno mesto {host} se ne ujema z {expected}",
   "check.site_unchecked": "Prejemnik ni preverjen: agent ni navedel, kje je bilo naročilo oddano",
+  "check.site_psp": "Plačilna stran {psp} ({host}): trgovine iz naslova ni mogoče potrditi",
   "check.https_ok": "Varna povezava (HTTPS)",
   "check.https_fail": "Povezava ni varna (ni HTTPS)",
   "check.amount_ok": "Stran prikazuje enak znesek: {amount} {currency}",

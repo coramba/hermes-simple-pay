@@ -32,6 +32,7 @@
   "check.site_ok": "Сайт {host} совпадает с {expected}",
   "check.site_mismatch": "Сайт {host} не совпадает с {expected}",
   "check.site_unchecked": "Получатель не проверен: агент не указал, где оформлен заказ",
+  "check.site_psp": "Платёжная страница {psp} ({host}): магазин по адресу не проверить",
   "check.https_ok": "Защищённое соединение (HTTPS)",
   "check.https_fail": "Незащищённое соединение (не HTTPS)",
   "check.amount_ok": "Сумма на странице совпадает: {amount} {currency}",
