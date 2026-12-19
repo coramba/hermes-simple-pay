@@ -59,6 +59,8 @@ In a private chat with Hermes (Telegram, CLI…):
 
 > Donate 2.50 EUR to Wikimedia with my card.
 
+> Buy me a 10-day Austrian e-vignette for licence plate AB123CD, starting tomorrow.
+
 The agent opens the page and fills in the details. You then get a Yes/No message with the site, the amount, the
 card and a list of checks (🟢 ok, 🟡 couldn't check, 🔴 failed). Press **Yes**, confirm in your banking app if your
 bank asks, and the agent reports the result.
