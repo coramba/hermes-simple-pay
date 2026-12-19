@@ -11,9 +11,11 @@
 
 </div>
 
-Add a card once from the server CLI. The agent can then pay with it on any checkout page it has open, after you
-answer **Yes** to a short confirmation in Telegram, the CLI or any other Hermes channel. 3-D Secure is confirmed in
-your banking app as usual.
+Let your Hermes agent pay for small things for you. Ask it to top up your phone, buy a road vignette or make a
+donation: it finds the checkout, fills it in and asks you one quick **Yes/No** in your chat before charging your
+card. Nothing is paid without your Yes, and your bank's own confirmation still applies.
+
+You save your card once. It stays encrypted on your own Hermes server, and the agent never gets to see the number.
 
 > [!WARNING]
 > **Disclaimer.** This tool is meant to simplify small, everyday payments and deliberately puts convenience
