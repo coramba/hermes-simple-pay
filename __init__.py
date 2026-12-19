@@ -9,5 +9,7 @@ def register(ctx):
     ctx.register_cli_command("simple-pay", "Stored-card payments", cli.setup, cli.handle)
     for name, handler in tools.HANDLERS.items():
         ctx.register_tool(name, "simple-pay", schemas.SCHEMAS[name], handler, emoji="💳")
+    if hasattr(ctx, "register_system_prompt_section"):  # newer Hermes only
+        ctx.register_system_prompt_section("simple-pay.policy", schemas.POLICY)
     for hook in ("pre_tool_call", "post_approval_response", "transform_tool_result"):
         ctx.register_hook(hook, getattr(hooks, hook))
