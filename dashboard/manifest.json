@@ -1,0 +1,7 @@
+{
+  "name": "simple-pay",
+  "label": "simple-pay",
+  "description": "Stored cards, payment history and setup check for simple-pay.",
+  "tab": { "hidden": true },
+  "api": "plugin_api.py"
+}
