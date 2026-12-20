@@ -1,0 +1,47 @@
+name: Payment report
+description: A payment worked, failed, or did something odd
+labels: [report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never include card data** (number, expiry, CVC) or screenshots that show it.
+        Security problems: please use the private form, see SECURITY.md.
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Result
+      options: [Paid, Failed, Paid but something was wrong, Did not start]
+    validations: {required: true}
+  - type: input
+    id: site
+    attributes:
+      label: Shop site
+      placeholder: shop.example.com
+    validations: {required: true}
+  - type: input
+    id: psp
+    attributes:
+      label: Payment provider, if you know it
+      placeholder: Stripe, Adyen, PayPal, own form…
+  - type: input
+    id: versions
+    attributes:
+      label: Hermes version and plugin commit
+      placeholder: "hermes --version / git rev-parse --short HEAD"
+    validations: {required: true}
+  - type: input
+    id: surface
+    attributes:
+      label: Where you approved
+      placeholder: CLI, Telegram, WhatsApp…
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps, status the plugin returned, and the approval prompt text.
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything confusing?

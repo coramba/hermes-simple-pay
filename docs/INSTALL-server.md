@@ -116,8 +116,8 @@ Fake pages send nothing anywhere and accept any card.
 
 ## Reporting problems
 
-Open an issue, or have the agent write a report following [feedback/TEMPLATE.md](../feedback/TEMPLATE.md). Never
-include card data.
+Open an issue with the [payment report](https://github.com/coramba/hermes-simple-pay/issues/new?template=payment-report.yml)
+form. Never include card data. Security problems go through the private form, see [SECURITY.md](../SECURITY.md).
 
 ## Removing
 
