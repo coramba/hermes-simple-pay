@@ -12,6 +12,7 @@ from .i18n import t
 ROOT = Path(__file__).resolve().parent.parent
 loaded_policy = "relaxed"  # agent_policy at register(); a changed setting applies after a reload
 _ICONS = {"succeeded": "✅", "failed": "❌", "awaiting_3ds": "⏳", "unknown": "❔"}
+SEP = "─" * 16
 
 
 def _version() -> str:
@@ -36,19 +37,44 @@ def _payment(e: dict) -> str:
 
 
 def _cards(lang) -> list[str]:
-    out = []
-    for c in store.load():
+    all_cards = store.load()
+    if not all_cards:
+        return [t("cli.no_cards", lang)]
+    out = [t("chat.cards_title", lang, n=len(all_cards)), SEP]
+    for c in all_cards:
         s = c.summary()
-        marks = [t("cli.mark_default", lang)] * c.default + [t("cli.mark_expired", lang)] * s["expired"]
-        out.append(f"• {c.alias} · {s['card']} · {s['expiry']} · {cli._fmt_limits(c.limits, lang)}"
-                   + (f" ({', '.join(marks)})" if marks else ""))
-    return out or [t("cli.no_cards", lang)]
+        marks = " · ⚠️ " + t("cli.mark_expired", lang) if s["expired"] else ""
+        out += [f"{'⭐' if c.default else '▫️'} {c.alias}",
+                f"    {s['card']} · {s['expiry']} · {cli._fmt_limits(c.limits, lang)}{marks}"]
+    return out
+
+
+def _history(lang) -> list[str]:
+    entries = ledger.history(10)
+    if not entries:
+        return [t("cli.history_empty", lang)]
+    return [t("chat.history_title", lang, n=len(entries)), SEP, *map(_payment, entries)]
+
+
+def _payments(lang) -> list[str]:
+    """One allowed/refused line plus the problems behind it."""
+    problems = security.problems()
+    key = "chat.payments_ok" if not problems else "chat.payments_insecure" \
+        if security.insecure_allowed(security.plugin_settings()) else "chat.payments_refused"
+    return [t(key, lang), *(f"✗ {t(k, lang)}" for k in problems)]
+
+
+def _doctor(lang) -> list[str]:
+    out = [t("chat.doctor_title", lang), SEP, *_payments(lang)]
+    if warnings := security.warnings():
+        out += [SEP, t("chat.warnings_title", lang), *(f"• {t(k, lang)}" for k in warnings)]
+    return out
 
 
 def _status(lang) -> list[str]:
     cfg = tools.config()
     configured = cfg["agent_policy"] if cfg["agent_policy"] == "strict" else "relaxed"
-    out = [t("chat.title", lang, version=_version()), "",
+    out = [t("chat.title", lang, version=_version()), SEP,
            t("chat.policy", lang, policy=loaded_policy) if configured == loaded_policy else
            t("chat.policy_pending", lang, active=loaded_policy, configured=configured),
            t("chat.language", lang, code=lang)]
@@ -57,11 +83,8 @@ def _status(lang) -> list[str]:
     out.append(t("chat.cards", lang, n=len(all_cards), card=default.label, alias=default.alias) if default
                else t("cli.no_cards", lang))
     if last := ledger.history(1):
-        out += ["", t("chat.last_payment", lang), _payment(last[0])]
-    problems = security.problems()
-    out += ["", t("chat.payments_ok" if not problems else "chat.payments_insecure"
-                  if security.insecure_allowed(security.plugin_settings()) else "chat.payments_refused", lang)]
-    out += [f"✗ {t(k, lang)}" for k in problems]
+        out += [SEP, t("chat.last_payment", lang), _payment(last[0])]
+    out += [SEP, *_payments(lang)]
     if n := len(security.warnings()):
         out.append(t("chat.warnings", lang, n=n))
     return out
@@ -78,11 +101,11 @@ def handle(raw_args: str = "", *, source=None, **_) -> str:
         elif sub == "cards":
             lines = _cards(lang)
         elif sub == "history":
-            lines = [_payment(e) for e in ledger.history(10)] or [t("cli.history_empty", lang)]
+            lines = _history(lang)
         elif sub == "doctor":
-            lines = cli.doctor_lines(lang)[0]
+            lines = _doctor(lang)
         else:
-            lines = [t("chat.usage", lang)]
+            lines = [t("chat.help", lang)]
     except RuntimeError as e:  # store/key errors: messages never carry card data
         lines = [t("cli.error", lang, message=e)]
     return "\n".join(lines)

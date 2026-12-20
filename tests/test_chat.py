@@ -31,7 +31,7 @@ def test_status_with_card_and_payment():
     ledger.record("https://shop.test", "9.99", "EUR", "VISA •••• 4242", "succeeded")
     out = chat.handle("status")
     assert 'Cards: 1 · default VISA •••• 4242 ("personal")' in out
-    assert "Last payment:\n✅ " in out and "· `shop.test` · 9.99 EUR · VISA •••• 4242" in out
+    assert f"{chat.SEP}\nLast payment:\n✅ " in out and "· `shop.test` · 9.99 EUR · VISA •••• 4242" in out
     assert "https://" not in out
     assert "4242424242424242" not in out and "123" not in out.replace("2099", "")
 
@@ -43,10 +43,12 @@ def test_policy_pending_after_settings_change(monkeypatch):
 
 def test_cards_history_usage_and_private_only():
     add_card()
-    assert "personal" in chat.handle("cards") and "default" in chat.handle("cards")
+    assert chat.handle("cards").split("\n")[2:] == ["⭐ personal", "    VISA •••• 4242 · 12/99 · no limits"]
     assert chat.handle("history") == "No payments yet."
-    assert "Warnings:" in chat.handle("doctor")
-    assert chat.handle("nope").startswith("Usage: /simplepay")
+    assert chat.handle("doctor").split("\n")[2:] == ["🟢 Payments are allowed.", chat.SEP, "⚠️ Warnings:",
+                                                    "• browser_exec runs Python on this host, so a compromised "
+                                                    "agent could still read the store through it."]
+    assert chat.handle("nope").startswith("/simplepay: status") and chat.handle("help") == chat.handle("nope")
     assert chat.handle("cards", source=SimpleNamespace(chat_type="group")) == "Use /simplepay in a private chat."
     assert "personal" in chat.handle("cards", source=SimpleNamespace(chat_type="dm"))
 
