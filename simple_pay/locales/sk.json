@@ -104,6 +104,7 @@
   "web.status": "Stav",
   "web.cards": "Karty",
   "web.history": "História",
+  "web.agent_settings": "Nastavenia agenta",
   "web.version": "Verzia",
   "web.policy": "Politika agenta",
   "web.policy_pending": "V nastaveniach je {configured}: vypnite a zapnite plugin alebo reštartujte Hermes, potom začnite nový chat.",

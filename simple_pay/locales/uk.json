@@ -104,6 +104,7 @@
   "web.status": "Стан",
   "web.cards": "Картки",
   "web.history": "Історія",
+  "web.agent_settings": "Налаштування агента",
   "web.version": "Версія",
   "web.policy": "Політика агента",
   "web.policy_pending": "У налаштуваннях указано {configured}: вимкніть і ввімкніть плагін або перезапустіть Hermes, потім почніть новий чат.",

@@ -99,6 +99,7 @@
   "web.status": "Stato",
   "web.cards": "Carte",
   "web.history": "Cronologia",
+  "web.agent_settings": "Impostazioni dell'agente",
   "web.version": "Versione",
   "web.policy": "Politica dell'agente",
   "web.policy_pending": "Le impostazioni indicano {configured}: disattiva e riattiva il plugin o riavvia Hermes, poi apri una nuova chat.",

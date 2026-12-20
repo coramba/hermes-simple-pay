@@ -104,6 +104,7 @@
   "web.status": "Status",
   "web.cards": "Cards",
   "web.history": "History",
+  "web.agent_settings": "Agent settings",
   "web.version": "Version",
   "web.policy": "Agent policy",
   "web.policy_pending": "Settings say {configured}: turn the plugin off and on or restart Hermes, then start a new chat.",

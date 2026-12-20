@@ -104,6 +104,7 @@
   "web.status": "Stanje",
   "web.cards": "Kartice",
   "web.history": "Zgodovina",
+  "web.agent_settings": "Nastavitve agenta",
   "web.version": "Različica",
   "web.policy": "Pravilnik agenta",
   "web.policy_pending": "V nastavitvah je {configured}: izklopite in vklopite vtičnik ali znova zaženite Hermes, nato začnite nov klepet.",

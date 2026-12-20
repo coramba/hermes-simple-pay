@@ -99,6 +99,7 @@
   "web.status": "État",
   "web.cards": "Cartes",
   "web.history": "Historique",
+  "web.agent_settings": "Paramètres de l'agent",
   "web.version": "Version",
   "web.policy": "Politique de l'agent",
   "web.policy_pending": "Les paramètres indiquent {configured} : désactivez puis réactivez le plugin ou redémarrez Hermes, puis ouvrez une nouvelle discussion.",

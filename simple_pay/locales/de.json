@@ -104,6 +104,7 @@
   "web.status": "Status",
   "web.cards": "Karten",
   "web.history": "Verlauf",
+  "web.agent_settings": "Agent-Einstellungen",
   "web.version": "Version",
   "web.policy": "Agent-Richtlinie",
   "web.policy_pending": "In den Einstellungen steht {configured}: Plugin aus- und einschalten oder Hermes neu starten, dann einen neuen Chat beginnen.",

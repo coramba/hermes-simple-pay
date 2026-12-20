@@ -7,7 +7,7 @@
  * success. Texts come from the backend in the plugin's language.
  */
 
-import { Button, ConfirmDialog, Input, ListRow, queryClient, useQuery } from '@hermes/plugin-sdk'
+import { Button, ConfirmDialog, host, Input, ListRow, queryClient, useQuery } from '@hermes/plugin-sdk'
 import { useState } from 'react'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
@@ -48,8 +48,32 @@ function Lines({ items, style }) {
   return jsx('ul', { style: { margin: '4px 0 0', paddingLeft: '1.2em', ...style }, children: items.map((x, i) => jsx('li', { children: x }, i)) })
 }
 
+// Settings shows sub-pages only in its side rail, which the Webapp's redesigned layout can hide: own tabs instead.
+const SETTINGS = '/settings?tab=plugins'
+const TABS = [
+  ['status', `${SETTINGS}&plugin=${ID}`],
+  ['cards', `${SETTINGS}&plugin=${ID}&ppage=cards`],
+  ['history', `${SETTINGS}&plugin=${ID}&ppage=history`],
+  ['agent_settings', `${SETTINGS}&agent=${ID}`]
+]
+
+function Tabs({ current, s }) {
+  return jsx('div', {
+    style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 },
+    children: TABS.map(([name, href]) =>
+      jsx(Button, {
+        'aria-current': name === current ? 'page' : undefined,
+        onClick: () => host.navigate(href),
+        size: 'sm',
+        variant: name === current ? 'default' : 'secondary',
+        children: s[name]
+      }, name)
+    )
+  })
+}
+
 /** Loads the page texts first; the backend is off when the agent half is disabled or Hermes was not restarted. */
-function Page({ body }) {
+function Page({ body, name }) {
   const q = useData('strings', { staleTime: 60_000 })
   if (q.isLoading) return jsx('p', { style: MUTED, children: '…' })
   if (!q.data?.strings) {
@@ -61,7 +85,8 @@ function Page({ body }) {
       ]
     })
   }
-  return jsx(body, { s: q.data.strings })
+  const s = q.data.strings
+  return jsxs('div', { children: [jsx(Tabs, { current: name, s }), jsx(body, { s })] })
 }
 
 function Status({ s }) {
@@ -238,7 +263,7 @@ function History({ s }) {
   })
 }
 
-const page = body => () => jsx(Page, { body })
+const page = (name, body) => () => jsx(Page, { body, name })
 
 export default {
   id: ID,
@@ -248,12 +273,12 @@ export default {
     ctx.onDispose(() => queryClient.removeQueries({ queryKey: [ID] }))
     ctx.registerSettingsPage({
       children: [
-        { id: 'cards', render: page(Cards), title: 'Cards' },
-        { id: 'history', render: page(History), title: 'History' }
+        { id: 'cards', render: page('cards', Cards), title: 'Cards' },
+        { id: 'history', render: page('history', History), title: 'History' }
       ],
       icon: 'credit-card',
       id: 'settings',
-      render: page(Status),
+      render: page('status', Status),
       title: 'simple-pay'
     })
   }
