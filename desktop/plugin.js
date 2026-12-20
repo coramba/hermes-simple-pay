@@ -7,7 +7,7 @@
  * success. Texts come from the backend in the plugin's language.
  */
 
-import { Button, ConfirmDialog, host, Input, ListRow, queryClient, useQuery } from '@hermes/plugin-sdk'
+import { Button, ConfirmDialog, host, Input, ListRow, queryClient, useQuery, useValue } from '@hermes/plugin-sdk'
 import { useState } from 'react'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
@@ -21,7 +21,13 @@ let rest = () => Promise.reject(new Error('simple-pay is not loaded'))
 
 const fmt = (text, vars) => String(text ?? '').replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 const refresh = () => queryClient.invalidateQueries({ queryKey: [ID] })
-const useData = (name, opts = {}) => useQuery({ queryKey: [ID, name], queryFn: () => rest('/' + name), ...opts })
+// ctx.rest reaches the agent of the chat the user has open (the Settings "Applies to" choice does not apply to
+// plugin pages), so cached answers are kept per agent: another agent's cards never show under this one.
+const useData = (name, opts = {}) => {
+  const profile = useValue(host.state.profile)
+  return useQuery({ queryKey: [ID, profile ?? '', name], queryFn: () => rest('/' + name), ...opts })
+}
+const agentName = (agent, s) => (agent === 'default' ? s.agent_default : agent)
 
 // Plain HTTP off this machine: the card number would cross the network unencrypted.
 const insecureTransport = () => location.protocol === 'http:' && !LOOPBACK.includes(location.hostname)
@@ -86,7 +92,13 @@ function Page({ body, name }) {
     })
   }
   const s = q.data.strings
-  return jsxs('div', { children: [jsx(Tabs, { current: name, s }), jsx(body, { s })] })
+  return jsxs('div', {
+    children: [
+      jsx(Tabs, { current: name, s }),
+      jsx('p', { style: { ...MUTED, margin: '0 0 12px' }, children: fmt(s.agent, { agent: agentName(q.data.agent, s) }) }),
+      jsx(body, { s })
+    ]
+  })
 }
 
 function Status({ s }) {
@@ -120,12 +132,12 @@ function Status({ s }) {
   })
 }
 
-function CardRow({ card, manage, onMessage, s }) {
+function CardRow({ agent, card, manage, onMessage, s }) {
   const [limits, setLimits] = useState(null) // null: not editing
   const [removing, setRemoving] = useState(false)
   const marks = [card.default && s.default, card.expired && '⚠️ ' + s.expired].filter(Boolean)
   const saveLimits = async () => {
-    if ((await post('/cards/limits', { alias: card.alias, limits }, onMessage)).ok) setLimits(null)
+    if ((await post('/cards/limits', { agent, alias: card.alias, limits }, onMessage)).ok) setLimits(null)
   }
   const editor = jsxs('div', {
     style: { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 },
@@ -141,7 +153,7 @@ function CardRow({ card, manage, onMessage, s }) {
         action: !manage ? undefined : jsxs('div', {
           style: { display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' },
           children: [
-            card.default ? null : jsx(Button, { onClick: () => post('/cards/default', { alias: card.alias }, onMessage), size: 'sm', variant: 'secondary', children: s.make_default }),
+            card.default ? null : jsx(Button, { onClick: () => post('/cards/default', { agent, alias: card.alias }, onMessage), size: 'sm', variant: 'secondary', children: s.make_default }),
             jsx(Button, { onClick: () => setLimits(card.limits_raw), size: 'sm', variant: 'secondary', children: s.limits }),
             jsx(Button, { onClick: () => setRemoving(true), size: 'sm', variant: 'destructiveOutline', children: s.remove })
           ]
@@ -156,9 +168,9 @@ function CardRow({ card, manage, onMessage, s }) {
         description: s.remove_text,
         destructive: true,
         onClose: () => setRemoving(false),
-        onConfirm: () => post('/cards/remove', { alias: card.alias }, onMessage).then(() => setRemoving(false)),
+        onConfirm: () => post('/cards/remove', { agent, alias: card.alias }, onMessage).then(() => setRemoving(false)),
         open: removing,
-        title: fmt(s.remove_title, { alias: card.alias })
+        title: fmt(s.remove_title, { agent: agentName(agent, s), alias: card.alias })
       })
     ]
   })
@@ -201,14 +213,14 @@ const caretToEnd = e => {
 const FORM_SALT = Math.random().toString(36).slice(2, 8) // field names no autofill profile has seen
 const NO_AUTOFILL = { autoComplete: 'off', 'data-1p-ignore': true, 'data-bwignore': true, 'data-form-type': 'other', 'data-lpignore': 'true' }
 
-function AddCard({ onDone, onMessage, s }) {
+function AddCard({ agent, onDone, onMessage, s }) {
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const save = async e => {
     e.preventDefault()
     setBusy(true)
-    const r = await post('/cards', form, onMessage)
+    const r = await post('/cards', { ...form, agent }, onMessage)
     setBusy(false)
     setErrors(r.errors ?? {})
     if (r.ok) {
@@ -221,6 +233,7 @@ function AddCard({ onDone, onMessage, s }) {
     onSubmit: save,
     style: { display: 'grid', gap: 10, margin: '12px 0', maxWidth: '26rem' },
     children: [
+      jsx('p', { style: { fontWeight: 700, margin: 0 }, children: fmt(s.add_to, { agent: agentName(agent, s) }) }),
       ...FIELDS.map(([name, { masked, template, ...props }]) =>
         jsxs('label', {
           style: { display: 'grid', gap: 4 },
@@ -293,11 +306,11 @@ function Cards({ s }) {
       d?.manage && insecureTransport() ? jsx('p', { role: 'alert', style: { ...WARNING_BOX, ...DANGER, fontWeight: 600 }, children: '⚠️ ' + s.insecure_transport }) : null,
       jsx('p', { style: MUTED, children: s.card_note }),
       d?.ok === false ? jsx(Message, { message: { error: true, text: d.error } }) : null,
-      ...(d?.cards ?? []).map(card => jsx(CardRow, { card, manage: d.manage, onMessage: setMessage, s }, card.alias)),
+      ...(d?.cards ?? []).map(card => jsx(CardRow, { agent: d.agent, card, manage: d.manage, onMessage: setMessage, s }, card.alias)),
       d?.ok && !d.cards.length ? jsx('p', { style: MUTED, children: s.cards_empty }) : null,
       jsx(Message, { message }),
       !d?.manage ? null : adding
-        ? jsx(AddCard, { onDone: () => setAdding(false), onMessage: setMessage, s })
+        ? jsx(AddCard, { agent: d.agent, onDone: () => setAdding(false), onMessage: setMessage, s })
         : jsx(Button, { onClick: () => { setMessage(null); setAdding(true) }, size: 'sm', children: s.add_card })
     ]
   })

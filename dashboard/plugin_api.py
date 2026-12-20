@@ -44,24 +44,29 @@ def card_list():
     return web.card_list()
 
 
+def _expected(body: dict) -> str:
+    """The agent the page showed when the user acted; required for every change."""
+    return str(body.get("agent") or "")
+
+
 @router.post("/cards")
 def card_add(body: dict):
-    return web.card_add(body)
+    return web.card_add(body, expected=_expected(body))
 
 
 @router.post("/cards/default")
 def card_default(body: dict):
-    return web.card_default(str(body.get("alias") or ""))
+    return web.card_default(str(body.get("alias") or ""), expected=_expected(body))
 
 
 @router.post("/cards/limits")
 def card_limits(body: dict):
-    return web.card_limits(str(body.get("alias") or ""), str(body.get("limits") or ""))
+    return web.card_limits(str(body.get("alias") or ""), str(body.get("limits") or ""), expected=_expected(body))
 
 
 @router.post("/cards/remove")
 def card_remove(body: dict):
-    return web.card_remove(str(body.get("alias") or ""))
+    return web.card_remove(str(body.get("alias") or ""), expected=_expected(body))
 
 
 @router.get("/history")

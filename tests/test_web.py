@@ -22,7 +22,7 @@ def manage(hermes_home):
 
 
 def test_changes_off_by_default():
-    assert web.card_list() == {"ok": True, "cards": [], "manage": False}
+    assert web.card_list() == {"ok": True, "cards": [], "manage": False, "agent": "default"}
     r = web.card_add(CARD)
     assert not r["ok"] and "webapp_cards" in r["error"] and store.load() == []
 
@@ -91,8 +91,24 @@ def test_router(manage):
     app = FastAPI()
     app.include_router(api.router, prefix="/api/plugins/simple-pay")
     c = TestClient(app)
-    assert c.post("/api/plugins/simple-pay/cards", json=CARD).json()["ok"]
+    r = c.post("/api/plugins/simple-pay/cards", json=CARD).json()
+    assert not r["ok"] and store.load() == []  # a change must name the agent the page showed
+    assert c.post("/api/plugins/simple-pay/cards", json={**CARD, "agent": "default"}).json()["ok"]
     body = c.get("/api/plugins/simple-pay/cards").text
     assert "VISA •••• 4242" in body and PAN not in body
-    assert c.post("/api/plugins/simple-pay/cards/remove", json={"alias": "main"}).json()["ok"]
+    assert c.post("/api/plugins/simple-pay/cards/remove", json={"alias": "main", "agent": "default"}).json()["ok"]
     assert c.get("/api/plugins/simple-pay/strings").json()["strings"]["cards"] == "Cards"
+
+
+def test_agent_from_home(tmp_path, monkeypatch):
+    home = tmp_path / "profiles" / "olga"
+    home.mkdir(parents=True)
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    assert web.agent() == "olga" and web.strings()["agent"] == "olga" and web.history()["agent"] == "olga"
+
+
+def test_change_refused_on_another_agent(manage):
+    web.card_add(CARD)
+    r = web.card_remove("main", expected="olga")
+    assert not r["ok"] and r["agent"] == "default" and "default" in r["error"] and len(store.load()) == 1
+    assert web.card_remove("main", expected="default")["ok"]

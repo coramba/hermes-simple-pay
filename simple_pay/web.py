@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import cards, chat, cli, ledger, security, store, tools
+from . import cards, chat, cli, ledger, paths, security, store, tools
 from .i18n import Refuse, _catalog, t
 
 _FIELDS = ("alias", "holder", "pan", "expiry", "cvc", "limits")
@@ -18,16 +18,25 @@ def _fail(message: str, **data) -> dict:
     return {"ok": False, "error": message, **data}
 
 
+def agent() -> str:
+    """The Hermes profile this request runs for, from its home: <root>/profiles/<name>, else "default".
+    The page cannot pick it: Hermes routes plugin calls to the agent of the chat the user has open."""
+    home = paths.hermes_home()
+    return home.name if home.parent.name == "profiles" else "default"
+
+
 def guarded(fn):
-    """Refusals and store/key errors become {"ok": false, "error"}; messages never carry card data."""
+    """Refusals and store/key errors become {"ok": false, "error"}; messages never carry card data.
+    Every answer names the agent it came from."""
     def wrapper(*args, **kwargs):
         lang = tools.default_lang()
         try:
-            return fn(lang, *args, **kwargs)
+            result = fn(lang, *args, **kwargs)
         except Refuse as e:
-            return _fail(t(e.key, lang, **e.vars))
+            result = _fail(t(e.key, lang, **e.vars))
         except RuntimeError as e:
-            return _fail(t("cli.error", lang, message=e))
+            result = _fail(t("cli.error", lang, message=e))
+        return {**result, "agent": agent()}
     return wrapper
 
 
@@ -35,7 +44,7 @@ def strings() -> dict:
     """The page's own texts (`web.*` keys, prefix dropped) in the plugin's language, English per missing key."""
     lang = tools.default_lang()
     keys = [k for k in _catalog("en") if k.startswith("web.")]
-    return {"lang": lang, "strings": {k[4:]: t(k, lang) for k in keys}}
+    return {"agent": agent(), "lang": lang, "strings": {k[4:]: t(k, lang) for k in keys}}
 
 
 def _card(c: cards.Card, lang) -> dict:
@@ -74,9 +83,13 @@ def _manage() -> bool:
 
 
 def managed(fn):
-    def wrapper(lang, *args, **kwargs):
+    """Card changes: only with webapp_cards on, and only on the agent the page showed (`expected`), so a chat
+    switched to another agent in between cannot redirect a remove or an add."""
+    def wrapper(lang, *args, expected: str | None = None, **kwargs):
         if not _manage():
             raise Refuse("web.manage_off")
+        if expected is not None and expected != agent():
+            raise Refuse("web.agent_changed", agent=agent())
         return fn(lang, *args, **kwargs)
     return wrapper
 
