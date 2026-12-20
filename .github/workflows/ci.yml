@@ -49,7 +49,7 @@ jobs:
         working-directory: plugin
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
-        run: ../venv/bin/python -m pytest -q
+        run: "$GITHUB_WORKSPACE/venv/bin/python" -m pytest -q
       - name: hermes plugins validate
         if: matrix.hermes == 'v1.0.8'
         run: mkdir -p "$RUNNER_TEMP/hermes-home" && HERMES_HOME=$RUNNER_TEMP/hermes-home venv/bin/hermes plugins validate plugin
