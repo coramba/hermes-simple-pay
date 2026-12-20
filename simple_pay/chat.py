@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 loaded_policy = "relaxed"  # agent_policy at register(); a changed setting applies after a reload
 _ICONS = {"succeeded": "✅", "failed": "❌", "awaiting_3ds": "⏳", "unknown": "❔"}
 SEP = "─" * 16
+_LOCAL = ("", "cli", "tui", "desktop", "local")  # Hermes' own clients: no markdown code spans, no link previews
 
 
 def _version() -> str:
@@ -29,11 +30,12 @@ def _version() -> str:
     return f"{version} · {commit}" if commit else version
 
 
-def _payment(e: dict) -> str:
-    # host in `code`: chat apps would otherwise link it and show the shop's page preview
+def _payment(e: dict, code: bool) -> str:
+    # host in `code` on messaging apps: they would otherwise link it and show the shop's page preview
     host = urlsplit(e["origin"]).hostname or e["origin"]
+    host = f"`{host}`" if code else host
     when = datetime.fromtimestamp(e["ts"]).strftime("%Y-%m-%d %H:%M")
-    return f"{_ICONS.get(e['status'], '❔')} {when} · `{host}` · {e['amount']} {e['currency']} · {e['card']}"
+    return f"{_ICONS.get(e['status'], '❔')} {when} · {host} · {e['amount']} {e['currency']} · {e['card']}"
 
 
 def _cards(lang) -> list[str]:
@@ -49,11 +51,11 @@ def _cards(lang) -> list[str]:
     return out
 
 
-def _history(lang) -> list[str]:
+def _history(lang, code) -> list[str]:
     entries = ledger.history(10)
     if not entries:
         return [t("cli.history_empty", lang)]
-    return [t("chat.history_title", lang, n=len(entries)), SEP, *map(_payment, entries)]
+    return [t("chat.history_title", lang, n=len(entries)), SEP, *(_payment(e, code) for e in entries)]
 
 
 def _payments(lang) -> list[str]:
@@ -71,7 +73,7 @@ def _doctor(lang) -> list[str]:
     return out
 
 
-def _status(lang) -> list[str]:
+def _status(lang, code) -> list[str]:
     cfg = tools.config()
     configured = cfg["agent_policy"] if cfg["agent_policy"] == "strict" else "relaxed"
     out = [t("chat.title", lang, version=_version()), SEP,
@@ -83,25 +85,25 @@ def _status(lang) -> list[str]:
     out.append(t("chat.cards", lang, n=len(all_cards), card=default.label, alias=default.alias) if default
                else t("cli.no_cards", lang))
     if last := ledger.history(1):
-        out += [SEP, t("chat.last_payment", lang), _payment(last[0])]
+        out += [SEP, t("chat.last_payment", lang), _payment(last[0], code)]
     out += [SEP, *_payments(lang)]
     if n := len(security.warnings()):
         out.append(t("chat.warnings", lang, n=n))
     return out
 
 
-def handle(raw_args: str = "", *, source=None, **_) -> str:
-    lang = tools.default_lang()
+def handle(raw_args: str = "", *, source=None, platform: str = "", **_) -> str:
+    lang, code = tools.default_lang(), str(platform or "").lower() not in _LOCAL
     if source is not None and str(getattr(source, "chat_type", "") or "dm") != "dm":
         return t("chat.private_only", lang)
     sub = (raw_args or "").strip().lower() or "status"
     try:
         if sub == "status":
-            lines = _status(lang)
+            lines = _status(lang, code)
         elif sub == "cards":
             lines = _cards(lang)
         elif sub == "history":
-            lines = _history(lang)
+            lines = _history(lang, code)
         elif sub == "doctor":
             lines = _doctor(lang)
         else:

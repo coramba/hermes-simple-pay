@@ -29,10 +29,11 @@ def test_status_without_cards():
 def test_status_with_card_and_payment():
     add_card()
     ledger.record("https://shop.test", "9.99", "EUR", "VISA •••• 4242", "succeeded")
-    out = chat.handle("status")
+    out = chat.handle("status", platform="telegram")
     assert 'Cards: 1 · default VISA •••• 4242 ("personal")' in out
     assert f"{chat.SEP}\nLast payment:\n✅ " in out and "· `shop.test` · 9.99 EUR · VISA •••• 4242" in out
     assert "https://" not in out
+    assert "· shop.test ·" in chat.handle("history", platform="desktop")
     assert "4242424242424242" not in out and "123" not in out.replace("2099", "")
 
 
