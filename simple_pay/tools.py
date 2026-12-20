@@ -52,8 +52,12 @@ def _safe(fn):
             return fn(args, task_id, i18n.resolve_lang(args.get("language"), config()["language"]))
         except Refuse as e:
             key, vars = e.key, e.vars
-        except FieldsNotFound:
-            key, vars = "error.fields_not_found", {}
+        except FieldsNotFound as e:
+            # Which frames were searched and what was missing: origins only, never page content.
+            logger.warning("simple-pay %s: card fields missing %s; frames searched: %s", fn.__name__, e.missing, e.frames)
+            lang = i18n.resolve_lang(args.get("language"), config()["language"])
+            return json.dumps({"error": i18n.t("error.fields_not_found", lang), "code": "fields_not_found",
+                               "missing": e.missing, "frames_searched": e.frames}, ensure_ascii=False)
         except BrowserNotReady:
             key, vars = "error.browser_not_ready", {}
         except FillError as e:

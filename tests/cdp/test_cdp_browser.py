@@ -105,6 +105,7 @@ def test_no_card_fields(open_page, origins):
     with pytest.raises(FieldsNotFound) as e:
         find_fields(page)
     assert e.value.missing == ["number", "exp", "cvc"]
+    assert e.value.frames == [origins[0]]
 
 
 def test_field_hints(open_page, origins):

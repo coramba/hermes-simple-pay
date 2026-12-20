@@ -134,12 +134,14 @@ def find_fields(page, field_hints=None, submit_hint=None, wait=0.0):
 
 
 def _find_fields(page, field_hints, submit_hint):
-    cands = []
+    cands, searched = [], []
     for sid in page.frames():
         try:
             r = page.evaluate(sid, f"({_DETECT_JS})({json.dumps(field_hints or {})}, {json.dumps(submit_hint)})")
         except CdpError:
+            searched.append("(unreadable)")
             continue  # frame navigating or detached
+        searched.append(r["origin"])
         cands += [(it["score"], FieldRef(it["kind"], sid, r["origin"], it["selector"], it["tag"])) for it in r["items"]]
     cands.sort(key=lambda c: -c[0])
     refs, used, submit = {}, set(), None
@@ -156,7 +158,7 @@ def _find_fields(page, field_hints, submit_hint):
         refs.pop("exp_year", None)
     missing = [k for k in ("number", "exp", "cvc") if k not in refs and not (k == "exp" and "exp_month" in refs)]
     if missing:
-        raise FieldsNotFound(missing)
+        raise FieldsNotFound(missing, searched)
     return Fields(refs, submit)
 
 
