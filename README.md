@@ -81,6 +81,14 @@ bank asks, and the agent reports the result.
 
 **For individual use only.** Payments are refused in group, channel and thread chats.
 
+## 📸 Screenshots
+
+| The Yes/No prompt with its checks | Adding a card on the server |
+|---|---|
+| ![Approval prompt in the Webapp with six green checks](docs/screenshots/04-approval-prompt.png) | ![hermes simple-pay card add with masked input](docs/screenshots/01-card-add-terminal.png) |
+| **Status page** (Webapp/Desktop) | **Cards page**, changes locked by default |
+| ![simple-pay status page: version, policy, payments allowed](docs/screenshots/02-webapp-status.png) | ![simple-pay cards page with the locked-changes warning](docs/screenshots/03-webapp-cards-locked.png) |
+
 ## 🚀 Install
 
 ```sh
