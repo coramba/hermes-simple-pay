@@ -3,11 +3,15 @@
 
 def register(ctx):
     # imported here so pytest can import this file without a parent package
-    from .simple_pay import cli, hooks, schemas, tools
+    from .simple_pay import chat, cli, hooks, schemas, tools
 
     tools._getter = ctx.get_config
     policy = tools.config()["agent_policy"] != "strict"
+    chat.loaded_policy = "relaxed" if policy else "strict"
     ctx.register_cli_command("simple-pay", "Stored-card payments", cli.setup, cli.handle)
+    if hasattr(ctx, "register_command"):
+        ctx.register_command("simplepay", chat.handle, description="simple-pay status, cards and payment history",
+                             args_hint="[status|cards|history]")
     for name, handler in tools.HANDLERS.items():
         ctx.register_tool(name, "simple-pay", schemas.schemas(policy)[name], handler, emoji="💳")
     if policy and hasattr(ctx, "register_system_prompt_section"):  # newer Hermes only

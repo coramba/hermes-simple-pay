@@ -105,6 +105,11 @@ Cards belong to a profile and are stored encrypted in `<HERMES_HOME>/vault/simpl
 | `history` | Recent payments, masked |
 | `doctor` | Check the security setup |
 
+In any chat (Telegram, Webapp, CLI…), `/simplepay` shows the plugin status without making a payment: version and
+commit, agent policy (and whether a changed setting still needs a reload), language, cards, last payment and the
+`doctor` result. `/simplepay cards` and `/simplepay history` list cards and recent payments, masked. It answers in
+private chats only.
+
 ## 🔄 How a payment works
 
 1. The agent fills the non-card fields (address, email…) with `browser_exec`.

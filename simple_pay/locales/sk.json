@@ -22,6 +22,15 @@
   "cli.doctor_warnings": "Upozornenia:",
   "cli.error": "Chyba: {message}",
 
+  "chat.title": "simple-pay {version}",
+  "chat.policy": "Politika agenta: {policy}",
+  "chat.policy_pending": "Politika agenta: {active} (v nastaveniach je {configured}: vypnite a zapnite plugin alebo reštartujte Hermes, potom začnite nový chat)",
+  "chat.language": "Jazyk: {code}",
+  "chat.cards": "Karty: {n}, predvolená {card} („{alias}“)",
+  "chat.last_payment": "Posledná platba: {payment}",
+  "chat.private_only": "Použite /simplepay v súkromnom chate.",
+  "chat.usage": "Použitie: /simplepay [status|cards|history]",
+
   "approval.title": "Zaplatiť **{origin}** {amount} {currency} kartou {card}?",
   "approval.description": "Popis od agenta: {text}",
   "approval.checks": "Kontroly:",

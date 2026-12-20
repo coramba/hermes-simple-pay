@@ -59,10 +59,10 @@ config_schema:
   typing_delay_ms:
     type: list
     default: [60, 180]
-    label: Typing delay (ms)
-    description: "Per-key delay range while typing the card: [min, max]."
+    label: "Advanced: typing delay (ms)"
+    description: "Per-key delay range while typing the card: [min, max]. Do not change unless you fully understand what you are doing."
   locked_tools:
     type: list
     default: [browser_exec, browser_cdp, browser_dialog, browser_vault, vision_analyze, computer_use, desktop_preview, drive_preview, annotate_preview]
-    label: Locked tools
-    description: Tools blocked while the card is being typed.
+    label: "Advanced: locked tools"
+    description: "Tools blocked while the card is being typed. Removing one can expose card data to the agent. Do not change unless you fully understand what you are doing."

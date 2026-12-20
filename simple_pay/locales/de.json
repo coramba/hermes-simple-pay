@@ -22,6 +22,15 @@
   "cli.doctor_warnings": "Warnungen:",
   "cli.error": "Fehler: {message}",
 
+  "chat.title": "simple-pay {version}",
+  "chat.policy": "Agent-Richtlinie: {policy}",
+  "chat.policy_pending": "Agent-Richtlinie: {active} (Einstellung ist {configured}: Plugin aus- und einschalten oder Hermes neu starten, dann einen neuen Chat beginnen)",
+  "chat.language": "Sprache: {code}",
+  "chat.cards": "Karten: {n}, Standard {card} (\"{alias}\")",
+  "chat.last_payment": "Letzte Zahlung: {payment}",
+  "chat.private_only": "Verwende /simplepay in einem privaten Chat.",
+  "chat.usage": "Verwendung: /simplepay [status|cards|history]",
+
   "approval.title": "**{origin}** {amount} {currency} mit {card} bezahlen?",
   "approval.description": "Beschreibung des Agenten: {text}",
   "approval.checks": "Prüfungen:",

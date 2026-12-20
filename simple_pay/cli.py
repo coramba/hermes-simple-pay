@@ -67,8 +67,8 @@ def parse_limits(pairs, current: dict | None = None) -> dict:
     return limits
 
 
-def _fmt_limits(limits: dict) -> str:
-    return ", ".join(f"{c} {v}" for c, v in sorted(limits.items())) or t("cli.no_limits")
+def _fmt_limits(limits: dict, lang=None) -> str:
+    return ", ".join(f"{c} {v}" for c, v in sorted(limits.items())) or t("cli.no_limits", lang)
 
 
 def _masked(prompt: str) -> str:
@@ -144,15 +144,21 @@ def card_add(args) -> None:
     print(t("cli.card_added", card=card.label, alias=card.alias))
 
 
-def card_list(args) -> None:
+def card_lines(lang=None) -> list[str]:
     all_cards = store.load()
     if not all_cards:
-        print(t("cli.no_cards"))
+        return [t("cli.no_cards", lang)]
+    out = []
     for c in all_cards:
         s = c.summary()
-        marks = [t("cli.mark_default")] * c.default + [t("cli.mark_expired")] * s["expired"]
-        print(f"{c.alias:<12} {s['card']}  {s['expiry']}  {_fmt_limits(c.limits)}"
-              + (f"  [{', '.join(marks)}]" if marks else ""))
+        marks = [t("cli.mark_default", lang)] * c.default + [t("cli.mark_expired", lang)] * s["expired"]
+        out.append(f"{c.alias:<12} {s['card']}  {s['expiry']}  {_fmt_limits(c.limits, lang)}"
+                   + (f"  [{', '.join(marks)}]" if marks else ""))
+    return out
+
+
+def card_list(args) -> None:
+    print("\n".join(card_lines()))
 
 
 def card_remove(args) -> None:
@@ -182,21 +188,29 @@ def card_limits(args) -> None:
     print(t("cli.limits_set", alias=card.alias, limits=_fmt_limits(card.limits)))
 
 
+def history_line(e: dict) -> str:
+    when = datetime.fromtimestamp(e["ts"]).strftime("%Y-%m-%d %H:%M")
+    return f"{when}  {e['id']}  {e['origin']}  {e['amount']} {e['currency']}  {e['card']}  {e['status']}"
+
+
+def history_lines(n: int, lang=None) -> list[str]:
+    return [history_line(e) for e in ledger.history(n)] or [t("cli.history_empty", lang)]
+
+
 def history(n: int) -> None:
-    entries = ledger.history(n)
-    if not entries:
-        print(t("cli.history_empty"))
-    for e in entries:
-        when = datetime.fromtimestamp(e["ts"]).strftime("%Y-%m-%d %H:%M")
-        print(f"{when}  {e['id']}  {e['origin']}  {e['amount']} {e['currency']}  {e['card']}  {e['status']}")
+    print("\n".join(history_lines(n)))
+
+
+def doctor_lines(lang=None) -> tuple[list[str], int]:
+    """The doctor report and its exit code (1 while payments are refused)."""
+    problems, allowed = security.problems(), security.insecure_allowed(security.plugin_settings())
+    head = "cli.doctor_ok" if not problems else "cli.doctor_insecure_allowed" if allowed else "cli.doctor_problems"
+    lines = [t(head, lang), *(f"  ✗ {t(k, lang)}" for k in problems), t("cli.doctor_warnings", lang),
+             *(f"  ! {t(k, lang)}" for k in security.warnings())]
+    return lines, 1 if problems and not allowed else 0
 
 
 def doctor() -> int:
-    problems, allowed = security.problems(), security.insecure_allowed(security.plugin_settings())
-    print(t("cli.doctor_ok") if not problems else t("cli.doctor_insecure_allowed" if allowed else "cli.doctor_problems"))
-    for key in problems:
-        print(f"  ✗ {t(key)}")
-    print(t("cli.doctor_warnings"))
-    for key in security.warnings():
-        print(f"  ! {t(key)}")
-    return 1 if problems and not allowed else 0
+    lines, code = doctor_lines()
+    print("\n".join(lines))
+    return code
