@@ -112,3 +112,10 @@ def test_change_refused_on_another_agent(manage):
     r = web.card_remove("main", expected="olga")
     assert not r["ok"] and r["agent"] == "default" and "default" in r["error"] and len(store.load()) == 1
     assert web.card_remove("main", expected="default")["ok"]
+
+
+def test_status_ignores_the_plugin_host_it_runs_in(monkeypatch):
+    # A secondary agent's page backend runs in Hermes' plugin host; its payments do not.
+    monkeypatch.setenv("HERMES_PLUGIN_HOST_PROCESS", "1")
+    assert "security.not_in_process" in web.security.problems()
+    assert web.t("security.not_in_process", "en") not in web.status()["problems"]
