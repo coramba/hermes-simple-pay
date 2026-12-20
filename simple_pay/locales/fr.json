@@ -16,10 +16,6 @@
   "cli.mark_default": "par défaut",
   "cli.mark_expired": "expirée",
   "cli.history_empty": "Aucun paiement pour l'instant.",
-  "cli.key_status": "Stockage de la clé : {backend} ({state})",
-  "cli.key_present": "présente",
-  "cli.key_missing": "absente",
-  "cli.key_migrated": "Clé déplacée vers {backend}.",
   "cli.doctor_ok": "Aucun problème bloquant : les paiements sont autorisés.",
   "cli.doctor_problems": "Les paiements sont refusés tant que ceci n'est pas corrigé :",
   "cli.doctor_insecure_allowed": "allow_insecure est activé : les paiements sont autorisés malgré ces problèmes :",
@@ -82,6 +78,5 @@
   "security.warn_execute_code": "execute_code s'exécute sur cet hôte car le backend du terminal est local.",
   "security.warn_approvals_off": "approvals.mode est désactivé : les confirmations de paiement seraient ignorées, les paiements sont donc refusés.",
   "security.warn_yolo": "Le mode YOLO est actif : les confirmations de paiement seraient ignorées, les paiements sont donc refusés.",
-  "security.warn_approvers_any": "approvals.approvers vaut [\"*\"] : n'importe qui dans une conversation d'approbation peut confirmer. Limitez-le à votre utilisateur.",
-  "security.warn_key_file": "La clé du coffre est un fichier à côté du coffre. Envisagez : hermes simple-pay key migrate --to keychain"
+  "security.warn_approvers_any": "approvals.approvers vaut [\"*\"] : n'importe qui dans une conversation d'approbation peut confirmer. Limitez-le à votre utilisateur."
 }

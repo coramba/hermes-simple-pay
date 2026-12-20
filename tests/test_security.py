@@ -63,13 +63,13 @@ def test_problems_each(hermes):
 
 def test_warnings(hermes, monkeypatch):
     cfg, _ = hermes
-    assert security.warnings() == ["security.warn_browser_exec", "security.warn_key_file"]
+    assert security.warnings() == ["security.warn_browser_exec"]
     cfg["terminal"]["backend"] = "local"
     cfg["approvals"] = {"mode": "off"}
     monkeypatch.setenv("HERMES_YOLO_MODE", "1")
     assert security.warnings() == ["security.warn_browser_exec", "security.warn_execute_code",
                                    "security.warn_approvals_off", "security.warn_yolo",
-                                   "security.warn_approvers_any", "security.warn_key_file"]
+                                   "security.warn_approvers_any"]
 
 
 def test_approvals_bypassed(monkeypatch):

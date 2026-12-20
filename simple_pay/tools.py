@@ -20,7 +20,7 @@ DEFAULTS = {
     "quote_ttl_s": 600, "duplicate_window_s": 600, "typing_delay_ms": [60, 180],
     "locked_tools": ["browser_exec", "browser_cdp", "browser_dialog", "browser_vault", "vision_analyze",
                      "computer_use", "desktop_preview", "drive_preview", "annotate_preview"],
-    "allow_insecure": False,
+    "allow_insecure": False, "agent_policy": "relaxed",
 }
 _getter = None  # ctx.get_config, set by register()
 _submitted: dict[str, tuple] = {}  # payment_id -> (task_id, submitted_at, lang)

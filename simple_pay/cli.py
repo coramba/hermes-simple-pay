@@ -1,10 +1,10 @@
-"""`hermes simple-pay ...`: card management, key backend, history and doctor. Prints masked data only."""
+"""`hermes simple-pay ...`: card management, history and doctor. Prints masked data only."""
 
 import os
 import sys
 from datetime import datetime
 
-from . import cards, keys, ledger, security, store
+from . import cards, ledger, security, store
 from .i18n import Refuse, t
 
 
@@ -18,9 +18,6 @@ def setup(parser) -> None:
     lim = card.add_parser("limits", help="set per-payment limits, e.g. EUR=100 USD=50 (EUR= removes)")
     lim.add_argument("alias")
     lim.add_argument("pairs", nargs="+", metavar="CUR=MAX")
-    key = sub.add_parser("key", help="store key backend").add_subparsers(dest="sp_key", required=True)
-    key.add_parser("status", help="show the key backend")
-    key.add_parser("migrate", help="move the key").add_argument("--to", required=True, choices=["keychain", "file"])
     sub.add_parser("history", help="recent payments").add_argument("-n", type=int, default=20)
     sub.add_parser("doctor", help="check the security setup")
 
@@ -30,8 +27,6 @@ def handle(args) -> int:
         if args.sp_cmd == "card":
             {"add": card_add, "list": card_list, "remove": card_remove,
              "default": card_default, "limits": card_limits}[args.sp_card](args)
-        elif args.sp_cmd == "key":
-            key_cmd(args)
         elif args.sp_cmd == "history":
             history(args.n)
         else:
@@ -185,15 +180,6 @@ def card_limits(args) -> None:
     card.limits = parse_limits(args.pairs, card.limits)
     store.save(all_cards)
     print(t("cli.limits_set", alias=card.alias, limits=_fmt_limits(card.limits)))
-
-
-def key_cmd(args) -> None:
-    if args.sp_key == "migrate":
-        keys.migrate(args.to)
-        print(t("cli.key_migrated", backend=args.to))
-    else:
-        s = keys.status()
-        print(t("cli.key_status", backend=s["backend"], state=t("cli.key_present" if s["present"] else "cli.key_missing")))
 
 
 def history(n: int) -> None:

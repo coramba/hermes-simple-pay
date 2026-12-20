@@ -50,11 +50,9 @@ def test_repr_hides_card_data():
     assert "4242424242424242" not in repr(card()) and "123" not in repr(card())
 
 
-def test_file_key_backend():
-    assert keys.backend() == "file"
+def test_file_key():
     k = keys.load()
     assert len(k) == 32 and keys.load() == k
-    assert keys.status() == {"backend": "file", "present": True}
 
 
 def test_missing_key_with_existing_store_is_an_error():
@@ -64,17 +62,7 @@ def test_missing_key_with_existing_store_is_an_error():
         keys.load()
 
 
-def test_migrate_to_keychain_and_back(monkeypatch):
-    class FakeKeyring:
-        db = {}
-        def set_password(self, s, u, v): self.db[(s, u)] = v
-        def get_password(self, s, u): return self.db.get((s, u))
-        def delete_password(self, s, u): self.db.pop((s, u))
-    monkeypatch.setattr(keys, "_keyring", lambda: FakeKeyring())
-    store.save([card()])
-    keys.migrate("keychain")
-    assert keys.backend() == "keychain" and not paths.file(paths.KEY).exists()
-    assert store.load()[0].alias == "personal"
-    keys.migrate("file")
-    assert keys.backend() == "file" and not FakeKeyring.db
-    assert store.load()[0].alias == "personal"
+def test_old_keychain_marker_is_an_error():
+    paths.write_private(paths.file(paths.KEYREF), b"keychain\n")
+    with pytest.raises(keys.KeyStoreError, match="keychain"):
+        keys.load()

@@ -16,10 +16,6 @@
   "cli.mark_default": "по умолчанию",
   "cli.mark_expired": "истекла",
   "cli.history_empty": "Платежей пока нет.",
-  "cli.key_status": "Хранилище ключа: {backend} ({state})",
-  "cli.key_present": "есть",
-  "cli.key_missing": "отсутствует",
-  "cli.key_migrated": "Ключ перенесён в {backend}.",
   "cli.doctor_ok": "Блокирующих проблем нет: платежи разрешены.",
   "cli.doctor_problems": "Платежи запрещены, пока не исправлено:",
   "cli.doctor_insecure_allowed": "allow_insecure включён: платежи разрешены, несмотря на эти проблемы:",
@@ -86,6 +82,5 @@
   "security.warn_execute_code": "execute_code выполняется на этом хосте, потому что бэкенд терминала local.",
   "security.warn_approvals_off": "approvals.mode: off — подтверждения платежей были бы пропущены, поэтому платежи запрещены.",
   "security.warn_yolo": "Включён режим YOLO — подтверждения платежей были бы пропущены, поэтому платежи запрещены.",
-  "security.warn_approvers_any": "approvals.approvers равно [\"*\"]: подтвердить может любой в чате подтверждений. Ограничьте своим пользователем.",
-  "security.warn_key_file": "Ключ хранилища лежит в файле рядом с хранилищем. Рассмотрите: hermes simple-pay key migrate --to keychain"
+  "security.warn_approvers_any": "approvals.approvers равно [\"*\"]: подтвердить может любой в чате подтверждений. Ограничьте своим пользователем."
 }

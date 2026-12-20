@@ -16,10 +16,6 @@
   "cli.mark_default": "predvolená",
   "cli.mark_expired": "expirovaná",
   "cli.history_empty": "Zatiaľ žiadne platby.",
-  "cli.key_status": "Úložisko kľúča: {backend} ({state})",
-  "cli.key_present": "prítomný",
-  "cli.key_missing": "chýba",
-  "cli.key_migrated": "Kľúč presunutý do {backend}.",
   "cli.doctor_ok": "Žiadne blokujúce problémy: platby sú povolené.",
   "cli.doctor_problems": "Platby sú zamietnuté, kým sa toto neopraví:",
   "cli.doctor_insecure_allowed": "allow_insecure je zapnuté: platby sú povolené napriek týmto problémom:",
@@ -86,6 +82,5 @@
   "security.warn_execute_code": "execute_code beží na tomto hostiteľovi, pretože backend terminálu je local.",
   "security.warn_approvals_off": "approvals.mode je off: potvrdenia platieb by sa preskočili, preto sú platby zamietnuté.",
   "security.warn_yolo": "Režim YOLO je zapnutý: potvrdenia platieb by sa preskočili, preto sú platby zamietnuté.",
-  "security.warn_approvers_any": "approvals.approvers je [\"*\"]: potvrdiť môže ktokoľvek v chate na potvrdenia. Obmedzte ho na svojho používateľa.",
-  "security.warn_key_file": "Kľúč úložiska je v súbore vedľa úložiska. Zvážte: hermes simple-pay key migrate --to keychain"
+  "security.warn_approvers_any": "approvals.approvers je [\"*\"]: potvrdiť môže ktokoľvek v chate na potvrdenia. Obmedzte ho na svojho používateľa."
 }

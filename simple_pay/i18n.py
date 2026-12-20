@@ -5,7 +5,7 @@ import os
 from functools import cache
 from pathlib import Path
 
-LANGS = ("en", "ru", "uk", "de", "sl", "sk", "fr", "it")
+LANGS = ("de", "en", "fr", "it", "ru", "sk", "sl", "uk")
 _DIR = Path(__file__).parent / "locales"
 
 

@@ -16,10 +16,6 @@
   "cli.mark_default": "Standard",
   "cli.mark_expired": "abgelaufen",
   "cli.history_empty": "Noch keine Zahlungen.",
-  "cli.key_status": "Schlüsselspeicher: {backend} ({state})",
-  "cli.key_present": "vorhanden",
-  "cli.key_missing": "fehlt",
-  "cli.key_migrated": "Schlüssel nach {backend} verschoben.",
   "cli.doctor_ok": "Keine blockierenden Probleme: Zahlungen sind erlaubt.",
   "cli.doctor_problems": "Zahlungen werden abgelehnt, bis Folgendes behoben ist:",
   "cli.doctor_insecure_allowed": "allow_insecure ist aktiv: Zahlungen sind trotz dieser Probleme erlaubt:",
@@ -86,6 +82,5 @@
   "security.warn_execute_code": "execute_code läuft auf diesem Host, weil das Terminal-Backend local ist.",
   "security.warn_approvals_off": "approvals.mode ist off: Zahlungsbestätigungen würden übersprungen, daher werden Zahlungen abgelehnt.",
   "security.warn_yolo": "YOLO-Modus ist an: Zahlungsbestätigungen würden übersprungen, daher werden Zahlungen abgelehnt.",
-  "security.warn_approvers_any": "approvals.approvers ist [\"*\"]: Jeder im Bestätigungs-Chat kann bestätigen. Auf deinen Nutzer einschränken.",
-  "security.warn_key_file": "Der Speicherschlüssel liegt als Datei neben dem Speicher. Erwäge: hermes simple-pay key migrate --to keychain"
+  "security.warn_approvers_any": "approvals.approvers ist [\"*\"]: Jeder im Bestätigungs-Chat kann bestätigen. Auf deinen Nutzer einschränken."
 }

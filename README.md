@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-3776AB.svg?logo=python&logoColor=white)
 ![Hermes Agent plugin](https://img.shields.io/badge/Hermes%20Agent-plugin-8A2BE2.svg)
-![Languages](https://img.shields.io/badge/i18n-en%20%C2%B7%20ru%20%C2%B7%20uk%20%C2%B7%20de%20%C2%B7%20sl%20%C2%B7%20sk%20%C2%B7%20fr%20%C2%B7%20it-lightgrey.svg)
+![Languages](https://img.shields.io/badge/i18n-de%20%C2%B7%20en%20%C2%B7%20fr%20%C2%B7%20it%20%C2%B7%20ru%20%C2%B7%20sk%20%C2%B7%20sl%20%C2%B7%20uk-lightgrey.svg)
 
 </div>
 
@@ -76,7 +76,7 @@ bank asks, and the agent reports the result.
   tools while typing
 - **3-D Secure aware**: waits for your bank-app confirmation and reports the final result
 - **Payment history** with masked data only
-- **8 languages**: en, ru, uk, de, sl, sk, fr, it
+- **8 languages**: de, en, fr, it, ru, sk, sl, uk
 
 **For individual use only.** Payments are refused in group, channel and thread chats.
 
@@ -102,7 +102,6 @@ Cards belong to a profile and are stored encrypted in `<HERMES_HOME>/vault/simpl
 | `card list` | List cards, masked |
 | `card remove <alias>` / `card default <alias>` | Remove a card / make it the default |
 | `card limits <alias> EUR=100 USD=50` | Set per-payment limits (`EUR=` removes one) |
-| `key status` / `key migrate --to keychain\|file` | Where the store key lives |
 | `history` | Recent payments, masked |
 | `doctor` | Check the security setup |
 
@@ -120,15 +119,15 @@ Each quote is single-use, and every payment is logged with masked data only.
 **Limits** are per card, per payment and per currency (`card limits main EUR=100`). They are warnings, not blocks:
 over the limit shows 🔴, a currency without a limit 🟡. No currency conversion, no daily totals.
 
-**Agent instructions.** The plugin adds a short section to the agent's system prompt (and its tool descriptions):
-your request to pay is the authorization and the Yes/No prompt is the final check, so the agent should not stop
-over details it cannot verify (missing recipient details, merchant terms…), but list them in the prompt instead.
-If you prefer a more cautious agent, remove the `register_system_prompt_section` call in `__init__.py`.
+**Agent instructions.** By default (`agent_policy: relaxed`) the plugin adds a short section to the agent's system
+prompt and tool descriptions: your request to pay starts the payment and the Yes/No prompt is your final decision,
+so the agent lists details it cannot verify (missing recipient details, merchant terms…) in the prompt instead of
+stopping to ask. Set `agent_policy: strict` to leave this out; the agent then uses its own judgement and may stop
+or ask more often. Restart Hermes after changing it.
 
 ## 🔒 Security model
 
-- The card store is AES-256-GCM encrypted; the key is a 0600 file next to it, or in the OS keychain
-  (`pip install 'hermes-simple-pay[keychain]'`, then `key migrate --to keychain`).
+- The card store is AES-256-GCM encrypted; the key is a 0600 file next to it.
 - The store sits under Hermes' read-denied `vault/` dir. A tripwire blocks shell, code, browser and file tools
   whose arguments mention the store. It catches naive attempts only.
 - Pay only runs after a human answered the approval prompt. YOLO, `approvals.mode: off`, stored grants and
@@ -165,7 +164,7 @@ Set under `plugins.entries.simple-pay.settings` in `config.yaml`, e.g.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `language` | Hermes `display.language` | Prompt/status language: en, ru, uk, de, sl, sk, fr, it |
+| `language` | Hermes `display.language` | Prompt/status language: de, en, fr, it, ru, sk, sl, uk |
 | `outcome_timeout_s` | 60 | How long pay watches for the result after submit |
 | `three_ds_timeout_s` | 600 | How long 3-D Secure may take, from submit |
 | `wait_call_max_s` | 240 | Longest single `simplepay_wait` call |
@@ -174,6 +173,7 @@ Set under `plugins.entries.simple-pay.settings` in `config.yaml`, e.g.
 | `typing_delay_ms` | `[60, 180]` | Per-key delay range |
 | `locked_tools` | browser, vision and preview tools | Tools blocked while the card is being typed |
 | `allow_insecure` | false | Allow payments on setups `doctor` reports as insecure |
+| `agent_policy` | relaxed | `strict`: don't tell the agent to put doubts in the prompt instead of asking |
 
 ## 🛠️ Development
 

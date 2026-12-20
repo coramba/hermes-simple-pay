@@ -3,7 +3,7 @@
 import os
 import stat
 
-from . import keys, paths
+from . import paths
 
 
 def _hermes_config() -> dict:
@@ -67,8 +67,6 @@ def warnings() -> list[str]:
     out += _bypass_keys(hcfg)
     if approvals.get("approvers", ["*"]) == ["*"]:
         out.append("security.warn_approvers_any")
-    if keys.backend() == "file":
-        out.append("security.warn_key_file")
     return out
 
 

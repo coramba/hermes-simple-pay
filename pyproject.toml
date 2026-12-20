@@ -11,9 +11,6 @@ dependencies = ["cryptography", "websockets"]
 [project.urls]
 Repository = "https://github.com/coramba/hermes-simple-pay"
 
-[project.optional-dependencies]
-keychain = ["keyring"]
-
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

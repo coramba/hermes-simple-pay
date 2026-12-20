@@ -16,10 +16,6 @@
   "cli.mark_default": "default",
   "cli.mark_expired": "expired",
   "cli.history_empty": "No payments yet.",
-  "cli.key_status": "Key backend: {backend} ({state})",
-  "cli.key_present": "present",
-  "cli.key_missing": "missing",
-  "cli.key_migrated": "Key moved to {backend}.",
   "cli.doctor_ok": "No blocking problems: payments are allowed.",
   "cli.doctor_problems": "Payments are refused until these are fixed:",
   "cli.doctor_insecure_allowed": "allow_insecure is on: payments are allowed despite these problems:",
@@ -86,6 +82,5 @@
   "security.warn_execute_code": "execute_code runs on this host because the terminal backend is local.",
   "security.warn_approvals_off": "approvals.mode is off: payment confirmations would be skipped, so payments are refused.",
   "security.warn_yolo": "YOLO mode is on: payment confirmations would be skipped, so payments are refused.",
-  "security.warn_approvers_any": "approvals.approvers is [\"*\"]: anyone in an approval chat can confirm. Narrow it to your user.",
-  "security.warn_key_file": "The store key is a file next to the store. Consider: hermes simple-pay key migrate --to keychain"
+  "security.warn_approvers_any": "approvals.approvers is [\"*\"]: anyone in an approval chat can confirm. Narrow it to your user."
 }

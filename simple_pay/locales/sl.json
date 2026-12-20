@@ -16,10 +16,6 @@
   "cli.mark_default": "privzeta",
   "cli.mark_expired": "potekla",
   "cli.history_empty": "Plačil še ni.",
-  "cli.key_status": "Shramba ključa: {backend} ({state})",
-  "cli.key_present": "prisoten",
-  "cli.key_missing": "manjka",
-  "cli.key_migrated": "Ključ premaknjen v {backend}.",
   "cli.doctor_ok": "Ni blokirajočih težav: plačila so dovoljena.",
   "cli.doctor_problems": "Plačila so zavrnjena, dokler tega ne odpravite:",
   "cli.doctor_insecure_allowed": "allow_insecure je vklopljen: plačila so dovoljena kljub tem težavam:",
@@ -86,6 +82,5 @@
   "security.warn_execute_code": "execute_code teče na tem gostitelju, ker je zaledje terminala local.",
   "security.warn_approvals_off": "approvals.mode je off: potrditve plačil bi bile preskočene, zato so plačila zavrnjena.",
   "security.warn_yolo": "Način YOLO je vklopljen: potrditve plačil bi bile preskočene, zato so plačila zavrnjena.",
-  "security.warn_approvers_any": "approvals.approvers je [\"*\"]: potrdi lahko kdorkoli v klepetu za potrditve. Omejite ga na svojega uporabnika.",
-  "security.warn_key_file": "Ključ shrambe je v datoteki poleg shrambe. Razmislite o: hermes simple-pay key migrate --to keychain"
+  "security.warn_approvers_any": "approvals.approvers je [\"*\"]: potrdi lahko kdorkoli v klepetu za potrditve. Omejite ga na svojega uporabnika."
 }

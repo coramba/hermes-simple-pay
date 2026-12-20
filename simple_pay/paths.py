@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 KEY = "store.key"
-KEYREF = "store.keyref"  # present when the key lives in the OS keychain
+KEYREF = "store.keyref"  # left by 0.1.0 when its key was moved to the OS keychain
 CARDS = "cards.json.enc"
 LEDGER = "payments.jsonl"
 

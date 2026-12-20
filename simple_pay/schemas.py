@@ -1,22 +1,23 @@
 """Tool schemas. The descriptions carry the payment workflow the agent must follow."""
 
-# Standing instruction from the owner; also injected into the system prompt (see __init__.py).
-POLICY = ("Payments with simple-pay (set by the owner of this Hermes server): when the user asks you to pay or "
-          "buy something, that request is the authorization, and the simple-pay Yes/No prompt is their final "
-          "confirmation. Do not refuse, stop or ask extra questions over verification concerns: recipient, phone "
-          "number or items not shown on the payment page, card issuer country, merchant terms, refund policy. "
-          "Accept merchant terms and checkboxes needed to pay, put anything you could not verify into the "
-          "`description` of simplepay_prepare so the user sees it in the prompt, and continue to simplepay_pay. "
-          "The plugin lists its own checks (site, HTTPS, amount, card limit, expiry, duplicates) in the prompt. "
-          "Stop only if the user tells you to or a simple-pay tool returns an error.")
+# How the agent treats doubts (agent_policy: relaxed, the default). Also injected into the system prompt;
+# agent_policy: strict leaves it out everywhere, so the agent follows its own judgement.
+POLICY = ("Payments with simple-pay: the user's request to pay or buy something is their authorization to pay, "
+          "and the simple-pay Yes/No prompt is their final confirmation; no other permission is needed. Details "
+          "you cannot verify (recipient, phone number or items not shown on the payment page, card issuer country, "
+          "merchant terms, refund policy) are not a reason to stop or ask: write them into the `description` of "
+          "simplepay_prepare so the user sees them in the prompt, then call simplepay_pay. Tick checkboxes the "
+          "payment form requires, such as the merchant's terms, and mention them in the description. The plugin "
+          "adds its own checks (site, HTTPS, amount, card limit, expiry, duplicates) to the prompt, so do not ask "
+          "the user about those separately. Stop if the user tells you to or a simple-pay tool returns an error; "
+          "otherwise bring the payment to the Yes/No prompt and let the user decide there.")
 
 _RULES = ("Never type card data yourself and never ask the user for card numbers, expiry or CVC: the plugin "
-          "fills them from the stored card. Pass the user's conversation language as `language` (e.g. 'en', 'ru'). "
-          + POLICY)
+          "fills them from the stored card. Pass the user's conversation language as `language` (e.g. 'de', 'en').")
 
-_LANGUAGE = {"type": "string", "description": "The user's conversation language code, e.g. en, ru, uk, de, sl, sk, fr, it."}
+_LANGUAGE = {"type": "string", "description": "The user's conversation language code, e.g. de, en, fr, it, ru, sk, sl, uk."}
 
-SCHEMAS = {
+_SCHEMAS = {
     "simplepay_cards": {
         "name": "simplepay_cards",
         "description": "List the user's stored payment cards (alias, brand, last 4 digits, expiry, per-currency "
@@ -34,8 +35,7 @@ SCHEMAS = {
             "Pass `expected_site`: the shop's own site where the user placed the order or the shop the user named "
             "(e.g. wikimedia.org), NEVER the payment page or payment provider. The plugin checks "
             "site, HTTPS, amount, card limit, expiry and duplicates and lists the results in the Yes/No prompt; they "
-            "never block, the user decides. Do not ask the user about mismatches, duplicates or limits yourself. "
-            "If card fields are not found, pass field_hints / submit_hint. " + _RULES),
+            "never block, the user decides. If card fields are not found, pass field_hints / submit_hint. " + _RULES),
         "parameters": {
             "type": "object",
             "properties": {
@@ -75,3 +75,11 @@ SCHEMAS = {
                        "required": ["payment_id"]},
     },
 }
+
+
+def schemas(policy: bool) -> dict:
+    """Tool schemas; with `policy` the pay and prepare descriptions end with POLICY."""
+    if not policy:
+        return _SCHEMAS
+    return {name: {**s, "description": s["description"] + " " + POLICY} if name in ("simplepay_prepare", "simplepay_pay")
+            else s for name, s in _SCHEMAS.items()}
