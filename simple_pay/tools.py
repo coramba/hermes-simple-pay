@@ -22,6 +22,7 @@ DEFAULTS = {
                      "computer_use", "desktop_preview", "drive_preview", "annotate_preview"],
     "allow_insecure": False, "agent_policy": "relaxed", "webapp_cards": False,
 }
+FIELDS_WAIT_S = 8  # prepare: how long to wait for card iframes that are still loading
 _getter = None  # ctx.get_config, set by register()
 _submitted: dict[str, tuple] = {}  # payment_id -> (task_id, submitted_at, lang)
 
@@ -127,7 +128,7 @@ def simplepay_prepare(args, task_id, lang):
     hints, submit_hint = args.get("field_hints") or {}, args.get("submit_hint")
     with Page.for_task(task_id) as page:
         origin = page.origin
-        fields = detect.find_fields(page, hints, submit_hint)
+        fields = detect.find_fields(page, hints, submit_hint, wait=FIELDS_WAIT_S)
         total = detect.page_total(page)
 
     charge, cur = (total[0], total[1] or currency) if total else (amount, currency)

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Checkout</title>
+<style>iframe { display: block; width: 320px; height: 40px; border: 0; margin: 10px; }</style>
+<p>Your card will be securely processed.</p>
+<button id="pay">Donate</button>
+<script>
+  // Like a PSP that builds its card iframes a moment after the page loaded (or rebuilds them after an edit).
+  const o = new URLSearchParams(location.search).get('o');
+  setTimeout(() => {
+    for (const f of ['number', 'exp', 'cvc']) {
+      const i = document.createElement('iframe');
+      i.src = o + '/field.html?f=' + f;
+      document.body.insertBefore(i, pay);
+    }
+  }, 1500);
+</script>

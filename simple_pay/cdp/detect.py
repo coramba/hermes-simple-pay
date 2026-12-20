@@ -1,6 +1,7 @@
 """Card-field, submit-button and page-total discovery across all frame sessions."""
 import json
 import re
+import time
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -118,7 +119,21 @@ def call_on(page, ref, fn, *args):
     return page.evaluate(ref.session_id, expr)
 
 
-def find_fields(page, field_hints=None, submit_hint=None):
+def find_fields(page, field_hints=None, submit_hint=None, wait=0.0):
+    """The card fields in the page and its iframes. With `wait`, keep looking that many seconds while some are
+    missing: payment providers often build their card iframes after the page has loaded, or rebuild them after
+    another field was edited."""
+    deadline = time.monotonic() + wait
+    while True:
+        try:
+            return _find_fields(page, field_hints, submit_hint)
+        except FieldsNotFound:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.5)
+
+
+def _find_fields(page, field_hints, submit_hint):
     cands = []
     for sid in page.frames():
         try:

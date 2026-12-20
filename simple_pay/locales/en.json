@@ -77,7 +77,7 @@
   "error.quote_unknown": "Unknown quote. Call simplepay_prepare first.",
   "error.quote_expired": "This quote has expired. Call simplepay_prepare again.",
   "error.quote_used": "This quote was already used. Call simplepay_prepare again.",
-  "error.fields_not_found": "Card fields were not found on this page.",
+  "error.fields_not_found": "Card fields were not found on this page yet. Payment forms often load late or sit in payment-provider iframes: wait a few seconds and call simplepay_prepare again, or pass field_hints. This is about this page load, not a rule for checkouts in general.",
   "error.fields_changed": "The checkout page changed after the quote. Call simplepay_prepare again.",
   "error.approval_required": "This payment needs the user's Yes/No confirmation.",
   "error.approvals_disabled": "Payments need approvals enabled: YOLO or approvals.mode: off is active.",

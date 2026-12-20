@@ -77,7 +77,7 @@
   "error.quote_unknown": "Невідома заявка. Спершу викличте simplepay_prepare.",
   "error.quote_expired": "Заявка застаріла. Викличте simplepay_prepare ще раз.",
   "error.quote_used": "Заявку вже використано. Викличте simplepay_prepare ще раз.",
-  "error.fields_not_found": "Поля картки на сторінці не знайдено.",
+  "error.fields_not_found": "Поля картки на сторінці поки не знайдено. Платіжні форми часто завантажуються із затримкою або розташовані в iframe платіжного провайдера: зачекайте кілька секунд і знову викличте simplepay_prepare або передайте field_hints. Це стосується лише цього завантаження сторінки, а не загальне правило для оплат.",
   "error.fields_changed": "Сторінка оплати змінилася після заявки. Викличте simplepay_prepare ще раз.",
   "error.approval_required": "Цей платіж потребує підтвердження користувача (Так/Ні).",
   "error.approvals_disabled": "Для платежів потрібні підтвердження: увімкнено YOLO або approvals.mode: off.",

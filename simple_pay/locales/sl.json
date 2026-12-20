@@ -77,7 +77,7 @@
   "error.quote_unknown": "Neznana ponudba. Najprej pokličite simplepay_prepare.",
   "error.quote_expired": "Ponudba je potekla. Znova pokličite simplepay_prepare.",
   "error.quote_used": "Ponudba je že bila uporabljena. Znova pokličite simplepay_prepare.",
-  "error.fields_not_found": "Na tej strani ni bilo najdenih polj za kartico.",
+  "error.fields_not_found": "Na tej strani polja za kartico še niso bila najdena. Plačilni obrazci se pogosto naložijo pozneje ali so v iframe ponudnika plačil: počakajte nekaj sekund in znova pokličite simplepay_prepare ali podajte field_hints. To velja le za to nalaganje strani, ni splošno pravilo za plačila.",
   "error.fields_changed": "Stran za plačilo se je po ponudbi spremenila. Znova pokličite simplepay_prepare.",
   "error.approval_required": "To plačilo zahteva potrditev uporabnika (Da/Ne).",
   "error.approvals_disabled": "Plačila zahtevajo vklopljene potrditve: aktiven je YOLO ali approvals.mode: off.",

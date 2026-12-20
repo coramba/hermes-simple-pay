@@ -73,7 +73,7 @@
   "error.quote_unknown": "Devis inconnu. Appelez d'abord simplepay_prepare.",
   "error.quote_expired": "Ce devis a expiré. Appelez à nouveau simplepay_prepare.",
   "error.quote_used": "Ce devis a déjà été utilisé. Appelez à nouveau simplepay_prepare.",
-  "error.fields_not_found": "Les champs de carte n'ont pas été trouvés sur cette page.",
+  "error.fields_not_found": "Les champs de carte n'ont pas encore été trouvés sur cette page. Les formulaires de paiement se chargent souvent en retard ou se trouvent dans des iframes du prestataire de paiement : attendez quelques secondes et rappelez simplepay_prepare, ou passez field_hints. Cela concerne ce chargement de page, pas une règle générale pour les paiements.",
   "error.fields_changed": "La page de paiement a changé après le devis. Appelez à nouveau simplepay_prepare.",
   "error.approval_required": "Ce paiement nécessite la confirmation Oui/Non de l'utilisateur.",
   "error.approvals_disabled": "Les paiements exigent que les approbations soient activées : YOLO ou approvals.mode: off est actif.",
