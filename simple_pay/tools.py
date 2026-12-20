@@ -16,7 +16,7 @@ from .keys import KeyStoreError
 logger = logging.getLogger(__name__)
 
 DEFAULTS = {
-    "language": None, "outcome_timeout_s": 60, "three_ds_timeout_s": 600, "wait_call_max_s": 240,
+    "language": "auto", "outcome_timeout_s": 60, "three_ds_timeout_s": 600, "wait_call_max_s": 240,
     "quote_ttl_s": 600, "duplicate_window_s": 600, "typing_delay_ms": [60, 180],
     "locked_tools": ["browser_exec", "browser_cdp", "browser_dialog", "browser_vault", "vision_analyze",
                      "computer_use", "desktop_preview", "drive_preview", "annotate_preview"],

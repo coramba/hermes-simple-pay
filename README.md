@@ -105,6 +105,11 @@ Cards belong to a profile and are stored encrypted in `<HERMES_HOME>/vault/simpl
 | `history` | Recent payments, masked |
 | `doctor` | Check the security setup |
 
+In any chat (Telegram, Webapp, CLI…), `/simplepay` shows the plugin status without making a payment: version and
+commit, agent policy (and whether a changed setting still needs a reload), language, cards, last payment and the
+`doctor` summary. `/simplepay cards`, `/simplepay history` and `/simplepay doctor` list cards and recent payments
+(masked) and the full setup check; `/simplepay help` lists them. It answers in private chats only.
+
 ## 🔄 How a payment works
 
 1. The agent fills the non-card fields (address, email…) with `browser_exec`.
@@ -159,12 +164,14 @@ or ask more often. Restart Hermes after changing it.
 
 ## ⚙️ Config
 
-Set under `plugins.entries.simple-pay.settings` in `config.yaml`, e.g.
+Edit them in the Webapp or Desktop app (**Settings → Plugins → simple-pay**, or the gear on the plugin's row in
+**Capabilities → Plugins**), with `hermes plugins config simple-pay`, or directly under
+`plugins.entries.simple-pay.settings` in `config.yaml`, e.g.
 `hermes config set plugins.entries.simple-pay.settings.language de`.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `language` | Hermes `display.language` | Prompt/status language: de, en, fr, it, ru, sk, sl, uk |
+| `language` | auto | Prompt/status language: de, en, fr, it, ru, sk, sl, uk; `auto` = Hermes `display.language` |
 | `outcome_timeout_s` | 60 | How long pay watches for the result after submit |
 | `three_ds_timeout_s` | 600 | How long 3-D Secure may take, from submit |
 | `wait_call_max_s` | 240 | Longest single `simplepay_wait` call |
