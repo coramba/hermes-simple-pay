@@ -169,7 +169,7 @@ const FIELDS = [
   ['alias', { placeholder: 'field.alias_hint' }],
   ['holder', {}],
   ['pan', { inputMode: 'numeric', masked: 19 }],
-  ['expiry', { inputMode: 'numeric', placeholder: 'MM/YY' }],
+  ['expiry', { inputMode: 'numeric', maxLength: 5, placeholder: 'MM/YY', template: true }],
   ['cvc', { inputMode: 'numeric', masked: 4 }],
   ['limits', { placeholder: 'field.limits_hint' }]
 ]
@@ -179,9 +179,21 @@ const FIELDS = [
 // the number. No type="password": browsers would autofill a saved login there and offer to save the number as one.
 // Edits happen at the end only: the caret is kept there.
 const DOT = '•'
-const dots = (digits, group) => DOT.repeat(digits.length).replace(group ? /(.{4})(?=.)/g : /$^/, '$1 ')
+const dots = (digits, group) => {
+  const shown = DOT.repeat(digits.length)
+  return group ? shown.replace(/(.{4})(?=.)/g, '$1 ') : shown
+}
 const unmask = (prev, shown, max) =>
   (prev.slice(0, Math.min(prev.length, shown.split(DOT).length - 1)) + shown.replace(/\D/g, '')).slice(0, max)
+// Expiry typed as MM/YY: digits only, the slash added after the month, "4" read as "04"; a pasted MM/YYYY keeps YY.
+const expiryInput = text => {
+  const full = text.match(/^\s*(\d{1,2})\s*\/\s*\d{2}(\d{2})\s*$/)
+  let d = full ? full[1].padStart(2, '0') + full[2] : text.replace(/\D/g, '')
+  if (/^[2-9]/.test(d)) d = '0' + d
+  d = d.slice(0, 4)
+  return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d
+}
+
 const caretToEnd = e => {
   const end = e.target.value.length
   if (e.target.selectionStart !== end || e.target.selectionEnd !== end) e.target.setSelectionRange(end, end)
@@ -209,7 +221,7 @@ function AddCard({ onDone, onMessage, s }) {
     onSubmit: save,
     style: { display: 'grid', gap: 10, margin: '12px 0', maxWidth: '26rem' },
     children: [
-      ...FIELDS.map(([name, { masked, ...props }]) =>
+      ...FIELDS.map(([name, { masked, template, ...props }]) =>
         jsxs('label', {
           style: { display: 'grid', gap: 4 },
           children: [
@@ -228,7 +240,10 @@ function AddCard({ onDone, onMessage, s }) {
                     spellCheck: false,
                     value: dots(form[name], name === 'pan')
                   }
-                : { onChange: e => setForm(f => ({ ...f, [name]: e.target.value })), value: form[name] }),
+                : {
+                    onChange: e => setForm(f => ({ ...f, [name]: template ? expiryInput(e.target.value) : e.target.value })),
+                    value: form[name]
+                  }),
               placeholder: props.placeholder ? s[props.placeholder] ?? props.placeholder : undefined
             }),
             errors[name] ? jsx('span', { style: DANGER, children: errors[name] }) : null
