@@ -110,6 +110,13 @@ commit, agent policy (and whether a changed setting still needs a reload), langu
 `doctor` summary. `/simplepay cards`, `/simplepay history` and `/simplepay doctor` list cards and recent payments
 (masked) and the full setup check; `/simplepay help` lists them. It answers in private chats only.
 
+**Webapp and Desktop page.** Turn simple-pay on in **Capabilities → Plugins** (both columns), then open
+**Settings → Plugins → simple-pay**: *Status*, *Cards* and *History*, plus the settings form as *Agent settings*.
+The page lists cards masked. Adding, removing and changing cards there is **off by default**: turn on
+`webapp_cards` only if you need it. The card number then passes through your browser, so open the page over
+HTTPS (or a VPN such as Tailscale, or on localhost); anyone who can sign in to the Webapp, and any other installed
+Desktop plugin (they are not sandboxed), could reach it.
+
 ## 🔄 How a payment works
 
 1. The agent fills the non-card fields (address, email…) with `browser_exec`.
@@ -180,6 +187,7 @@ Edit them in the Webapp or Desktop app (**Settings → Plugins → simple-pay**,
 | `typing_delay_ms` | `[60, 180]` | Per-key delay range |
 | `locked_tools` | browser, vision and preview tools | Tools blocked while the card is being typed |
 | `allow_insecure` | false | Allow payments on setups `doctor` reports as insecure |
+| `webapp_cards` | false | Allow adding, removing and changing cards on the Webapp/Desktop page (it always lists them) |
 | `agent_policy` | relaxed | `strict`: don't tell the agent to put doubts in the prompt instead of asking |
 
 ## 🛠️ Development

@@ -6,7 +6,8 @@ from . import cards, i18n, paths, quotes, security
 
 TRIPWIRE_TOOLS = {"terminal", "execute_code", "browser_exec", "browser_cdp", "process",
                   "read_file", "write_file", "patch", "search_files"}
-_NEEDLES = ("vault/simple-pay", "cards.json.enc", "store.key", "payments.jsonl")  # the store, not the repo
+_NEEDLES = ("vault/simple-pay", "cards.json.enc", "store.key", "payments.jsonl",  # the store, not the repo
+            "api/plugins/simple-pay")  # the settings page backend
 _RULE = "plugin_rule:simplepay:"
 _CONSENT = ("once", "session", "always")  # approval.gate.CONSENT_ANSWERS
 _LEVELS = {"ok": "🟢", "warn": "🟡", "fail": "🔴"}

@@ -105,40 +105,45 @@ def _ask(read, prompt_key: str, parse):
             print(t(e.key, **e.vars), file=sys.stderr)
 
 
+def check_alias(s: str, all_cards: list) -> str:
+    if not (s := s.strip()):
+        raise Refuse("error.alias_empty")
+    if any(c.alias == s for c in all_cards):
+        raise Refuse("error.alias_exists", alias=s)
+    return s
+
+
+def check_pan(s: str) -> str:
+    if not cards.luhn(s := cards.digits(s)):
+        raise Refuse("error.invalid_pan")
+    return s
+
+
+def check_expiry(s: str, card: cards.Card) -> None:
+    """Set the card's expiry; refuse a malformed or past one."""
+    if (e := cards.parse_expiry(s)) is None:
+        raise Refuse("error.invalid_expiry")
+    card.exp_month, card.exp_year = e
+    if cards.is_expired(card):
+        raise Refuse("error.card_expired", card=card.label)
+
+
+def check_cvc(s: str, brand: str) -> str:
+    if not cards.cvc_ok(s := s.strip(), brand):
+        raise Refuse("error.invalid_cvc", n=4 if brand == "amex" else 3)
+    return s
+
+
 def card_add(args) -> None:
     if not sys.stdin.isatty():
         raise Refuse("cli.interactive_only")
     all_cards = store.load()
-
-    def alias(s):
-        if not (s := s.strip()):
-            raise Refuse("error.alias_empty")
-        if any(c.alias == s for c in all_cards):
-            raise Refuse("error.alias_exists", alias=s)
-        return s
-
-    def pan(s):
-        if not cards.luhn(s := cards.digits(s)):
-            raise Refuse("error.invalid_pan")
-        return s
-
-    def expiry(s):
-        if (e := cards.parse_expiry(s)) is None:
-            raise Refuse("error.invalid_expiry")
-        card.exp_month, card.exp_year = e
-        if cards.is_expired(card):
-            raise Refuse("error.card_expired", card=card.label)
-
-    def cvc(s):
-        if not cards.cvc_ok(s := s.strip(), card.brand):
-            raise Refuse("error.invalid_cvc", n=4 if card.brand == "amex" else 3)
-        return s
-
-    card = cards.Card(alias=_ask(input, "cli.prompt.alias", alias), holder=input(t("cli.prompt.holder")).strip(),
-                      pan=_ask(_masked, "cli.prompt.pan", pan), exp_month=0, exp_year=0, cvc="",
+    card = cards.Card(alias=_ask(input, "cli.prompt.alias", lambda s: check_alias(s, all_cards)),
+                      holder=input(t("cli.prompt.holder")).strip(),
+                      pan=_ask(_masked, "cli.prompt.pan", check_pan), exp_month=0, exp_year=0, cvc="",
                       default=not all_cards)
-    _ask(_masked, "cli.prompt.expiry", expiry)
-    card.cvc = _ask(_masked, "cli.prompt.cvc", cvc)
+    _ask(_masked, "cli.prompt.expiry", lambda s: check_expiry(s, card))
+    card.cvc = _ask(_masked, "cli.prompt.cvc", lambda s: check_cvc(s, card.brand))
     card.limits = _ask(input, "cli.prompt.limits", lambda s: parse_limits(s.split()))
     store.save(all_cards + [card])
     print(t("cli.card_added", card=card.label, alias=card.alias))
@@ -161,30 +166,44 @@ def card_list(args) -> None:
     print("\n".join(card_lines()))
 
 
-def card_remove(args) -> None:
+def remove_card(alias: str) -> cards.Card:
     all_cards = store.load()
-    card = _find(all_cards, args.alias)
+    card = _find(all_cards, alias)
     rest = [c for c in all_cards if c is not card]
     if card.default and rest:
         rest[0].default = True
     store.save(rest)
-    print(t("cli.card_removed", alias=card.alias))
+    return card
 
 
-def card_default(args) -> None:
+def make_default(alias: str) -> cards.Card:
     all_cards = store.load()
-    card = _find(all_cards, args.alias)
+    card = _find(all_cards, alias)
     for c in all_cards:
         c.default = c is card
     store.save(all_cards)
-    print(t("cli.default_set", alias=card.alias))
+    return card
+
+
+def set_limits(alias: str, pairs, replace: bool = False) -> cards.Card:
+    """Merge CUR=MAX pairs into the card's limits (`replace`: start from none)."""
+    all_cards = store.load()
+    card = _find(all_cards, alias)
+    card.limits = parse_limits(pairs, None if replace else card.limits)
+    store.save(all_cards)
+    return card
+
+
+def card_remove(args) -> None:
+    print(t("cli.card_removed", alias=remove_card(args.alias).alias))
+
+
+def card_default(args) -> None:
+    print(t("cli.default_set", alias=make_default(args.alias).alias))
 
 
 def card_limits(args) -> None:
-    all_cards = store.load()
-    card = _find(all_cards, args.alias)
-    card.limits = parse_limits(args.pairs, card.limits)
-    store.save(all_cards)
+    card = set_limits(args.alias, args.pairs)
     print(t("cli.limits_set", alias=card.alias, limits=_fmt_limits(card.limits)))
 
 

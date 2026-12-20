@@ -31,6 +31,11 @@ config_schema:
     default: false
     label: Allow insecure setup
     description: "Allow payments on setups that doctor reports as insecure, e.g. the local terminal backend."
+  webapp_cards:
+    type: bool
+    default: false
+    label: Manage cards in the Webapp
+    description: "Add, remove and change cards on the simple-pay page in the Webapp and Desktop app. When off, the page only lists them. The card number then passes through the browser: use HTTPS, and only turn this on if you trust everyone who can sign in and every installed Desktop plugin."
   outcome_timeout_s:
     type: int
     default: 60

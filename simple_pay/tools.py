@@ -20,14 +20,18 @@ DEFAULTS = {
     "quote_ttl_s": 600, "duplicate_window_s": 600, "typing_delay_ms": [60, 180],
     "locked_tools": ["browser_exec", "browser_cdp", "browser_dialog", "browser_vault", "vision_analyze",
                      "computer_use", "desktop_preview", "drive_preview", "annotate_preview"],
-    "allow_insecure": False, "agent_policy": "relaxed",
+    "allow_insecure": False, "agent_policy": "relaxed", "webapp_cards": False,
 }
 _getter = None  # ctx.get_config, set by register()
 _submitted: dict[str, tuple] = {}  # payment_id -> (task_id, submitted_at, lang)
 
 
 def config() -> dict:
-    return {k: _getter(k, v) if _getter else v for k, v in DEFAULTS.items()}
+    """Plugin settings: through ctx in the agent half, else (CLI, page backend) read from config.yaml."""
+    if _getter:
+        return {k: _getter(k, v) for k, v in DEFAULTS.items()}
+    settings = security.plugin_settings()
+    return {k: settings.get(k, v) for k, v in DEFAULTS.items()}
 
 
 def default_lang() -> str:
