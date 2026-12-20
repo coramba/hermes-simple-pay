@@ -68,7 +68,7 @@ def _loaded_policy() -> str | None:
 def status(lang) -> dict:
     cfg = tools.config()
     configured = "strict" if cfg["agent_policy"] == "strict" else "relaxed"
-    problems = security.problems()
+    problems = security.problems(this_process=False)
     payments = "ok" if not problems else "insecure" if security.insecure_allowed(security.plugin_settings()) \
         else "refused"
     return _ok(version=chat._version(), policy=_loaded_policy() or configured, policy_configured=configured,

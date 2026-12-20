@@ -81,6 +81,14 @@ bank asks, and the agent reports the result.
 
 **For individual use only.** Payments are refused in group, channel and thread chats.
 
+## 📸 Screenshots
+
+| The Yes/No prompt with its checks | Adding a card on the server |
+|---|---|
+| ![Approval prompt in the Webapp with six green checks](docs/screenshots/04-approval-prompt.png) | ![hermes simple-pay card add with masked input](docs/screenshots/01-card-add-terminal.png) |
+| **Status page** (Webapp/Desktop) | **Cards page**, changes locked by default |
+| ![simple-pay status page: version, policy, payments allowed](docs/screenshots/02-webapp-status.png) | ![simple-pay cards page with the locked-changes warning](docs/screenshots/03-webapp-cards-locked.png) |
+
 ## 🚀 Install
 
 ```sh
@@ -92,7 +100,7 @@ hermes -p <profile> simple-pay doctor        # must report no blocking problems
 
 Prefer running from a git clone (easy updates)? See [docs/INSTALL-server.md](docs/INSTALL-server.md).
 
-**Requirements:** Hermes Agent with its built-in `browser_exec` browser on the same host (Hermes 1.0.4 or newer; tested on 1.0.4 and 1.0.6,
+**Requirements:** Hermes Agent with its built-in `browser_exec` browser on the same host (Hermes 1.0.4 or newer; CI tests 1.0.4 and 1.0.8,
 Python 3.14), `plugins.isolation: in_process` (the default), and approvals not turned off.
 
 Cards belong to a profile and are stored encrypted in `<HERMES_HOME>/vault/simple-pay/`.

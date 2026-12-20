@@ -18,8 +18,9 @@ class BrowserNotReady(CdpError):
 
 
 class FieldsNotFound(CdpError):
-    def __init__(self, missing):
+    def __init__(self, missing, frames=()):
         self.missing = list(missing)
+        self.frames = list(frames)  # origins of the frames searched (diagnostics; no page content)
         super().__init__("card fields not found: " + ", ".join(self.missing))
 
 

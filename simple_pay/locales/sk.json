@@ -39,7 +39,7 @@
   "chat.warnings_title": "⚠️ Upozornenia:",
   "chat.help": "/simplepay: stav\n/simplepay cards: uložené karty, maskované\n/simplepay history: posledných 10 platieb\n/simplepay doctor: kontrola nastavenia",
 
-  "approval.title": "Zaplatiť **{origin}** {amount} {currency} kartou {card}?",
+  "approval.title": "Zaplatiť {origin} {amount} {currency} kartou {card}?",
   "approval.description": "Popis od agenta: {text}",
   "approval.checks": "Kontroly:",
   "check.site_ok": "Stránka {host} zodpovedá {expected}",
@@ -77,7 +77,7 @@
   "error.quote_unknown": "Neznáma ponuka. Najprv zavolajte simplepay_prepare.",
   "error.quote_expired": "Ponuka vypršala. Zavolajte simplepay_prepare znova.",
   "error.quote_used": "Ponuka už bola použitá. Zavolajte simplepay_prepare znova.",
-  "error.fields_not_found": "Na tejto stránke sa nenašli polia karty.",
+  "error.fields_not_found": "Na tejto stránke sa zatiaľ nenašli polia karty. Platobné formuláre sa často načítajú neskôr alebo sú v iframe poskytovateľa platieb: počkajte pár sekúnd a znova zavolajte simplepay_prepare, alebo zadajte field_hints. Týka sa to len tohto načítania stránky, nie je to všeobecné pravidlo pre platby.",
   "error.fields_changed": "Platobná stránka sa po ponuke zmenila. Zavolajte simplepay_prepare znova.",
   "error.approval_required": "Táto platba vyžaduje potvrdenie používateľa (Áno/Nie).",
   "error.approvals_disabled": "Platby vyžadujú zapnuté potvrdzovanie: je aktívny YOLO alebo approvals.mode: off.",

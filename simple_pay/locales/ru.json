@@ -39,7 +39,7 @@
   "chat.warnings_title": "⚠️ Предупреждения:",
   "chat.help": "/simplepay: состояние\n/simplepay cards: сохранённые карты, скрытые\n/simplepay history: последние 10 платежей\n/simplepay doctor: проверка настройки",
 
-  "approval.title": "Оплатить **{origin}** {amount} {currency} картой {card}?",
+  "approval.title": "Оплатить {origin} {amount} {currency} картой {card}?",
   "approval.description": "Описание от агента: {text}",
   "approval.checks": "Проверки:",
   "check.site_ok": "Сайт {host} совпадает с {expected}",
@@ -77,7 +77,7 @@
   "error.quote_unknown": "Неизвестная заявка. Сначала вызовите simplepay_prepare.",
   "error.quote_expired": "Заявка устарела. Вызовите simplepay_prepare ещё раз.",
   "error.quote_used": "Заявка уже использована. Вызовите simplepay_prepare ещё раз.",
-  "error.fields_not_found": "Поля карты на странице не найдены.",
+  "error.fields_not_found": "Поля карты на странице пока не найдены. Платёжные формы часто загружаются с задержкой или находятся в iframe платёжного провайдера: подождите несколько секунд и снова вызовите simplepay_prepare или передайте field_hints. Это касается только этой загрузки страницы, а не общее правило для оплат.",
   "error.fields_changed": "Страница оплаты изменилась после заявки. Вызовите simplepay_prepare ещё раз.",
   "error.approval_required": "Этот платёж требует подтверждения пользователя (Да/Нет).",
   "error.approvals_disabled": "Для платежей нужны подтверждения: включён YOLO или approvals.mode: off.",

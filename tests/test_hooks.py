@@ -33,7 +33,7 @@ def test_approve_message(ok_env):
     r = pay_call(q)
     assert r["action"] == "approve" and r["rule_key"] == f"simplepay:{q.id}"
     lines = r["message"].split("\n")
-    assert lines[0] == "Pay **https://shop.test** 12.50 EUR with VISA •••• 4242?"
+    assert lines[0] == "Pay https://shop.test 12.50 EUR with VISA •••• 4242?"
     assert lines[1:5] == ["Checks:", "🟢 Secure connection (HTTPS)", "🟡 No card limit set for EUR",
                           "🔴 The page shows 12.50 EUR, but the agent said 10 EUR"]
     assert lines[5].startswith("Agent's description: Shop evil.test — Socks") and "**" not in lines[5]

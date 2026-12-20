@@ -29,8 +29,10 @@ def insecure_allowed(cfg: dict) -> bool:
     return cfg.get("allow_insecure") is True
 
 
-def problems(cfg: dict | None = None) -> list[str]:
-    """i18n keys of setup problems that refuse a payment; empty when `allow_insecure` is true."""
+def problems(cfg: dict | None = None, *, this_process: bool = True) -> list[str]:
+    """i18n keys of setup problems that refuse a payment; empty when `allow_insecure` is true.
+    `this_process=False` judges the isolation setting only: the settings page backend of a secondary agent runs in
+    Hermes' plugin host by design, while that agent's payments still run in-process."""
     if insecure_allowed(cfg or {}):
         return []
     from agent.file_safety import get_read_block_error
@@ -43,7 +45,7 @@ def problems(cfg: dict | None = None) -> list[str]:
     if (_loose(d, 0o700) or any(_loose(d / n, 0o600) for n in (paths.KEY, paths.CARDS, paths.LEDGER))):
         out.append("security.loose_modes")
     isolation = str((hcfg.get("plugins") or {}).get("isolation") or "in_process").strip().lower().replace("-", "_")
-    if isolation != "in_process" or os.environ.get("HERMES_PLUGIN_HOST_PROCESS") == "1":
+    if isolation != "in_process" or (this_process and os.environ.get("HERMES_PLUGIN_HOST_PROCESS") == "1"):
         out.append("security.not_in_process")
     return out
 

@@ -39,7 +39,7 @@
   "chat.warnings_title": "⚠️ Warnungen:",
   "chat.help": "/simplepay: Status\n/simplepay cards: gespeicherte Karten, maskiert\n/simplepay history: letzte 10 Zahlungen\n/simplepay doctor: Einrichtungsprüfung",
 
-  "approval.title": "**{origin}** {amount} {currency} mit {card} bezahlen?",
+  "approval.title": "{origin} {amount} {currency} mit {card} bezahlen?",
   "approval.description": "Beschreibung des Agenten: {text}",
   "approval.checks": "Prüfungen:",
   "check.site_ok": "Website {host} passt zu {expected}",
@@ -77,7 +77,7 @@
   "error.quote_unknown": "Unbekanntes Angebot. Zuerst simplepay_prepare aufrufen.",
   "error.quote_expired": "Dieses Angebot ist abgelaufen. simplepay_prepare erneut aufrufen.",
   "error.quote_used": "Dieses Angebot wurde bereits verwendet. simplepay_prepare erneut aufrufen.",
-  "error.fields_not_found": "Auf dieser Seite wurden keine Kartenfelder gefunden.",
+  "error.fields_not_found": "Auf dieser Seite wurden noch keine Kartenfelder gefunden. Zahlungsformulare laden oft verzögert oder liegen in iframes des Zahlungsanbieters: ein paar Sekunden warten und simplepay_prepare erneut aufrufen oder field_hints übergeben. Das betrifft nur diesen Seitenaufruf, keine allgemeine Regel für Checkouts.",
   "error.fields_changed": "Die Bezahlseite hat sich nach dem Angebot geändert. simplepay_prepare erneut aufrufen.",
   "error.approval_required": "Diese Zahlung braucht die Ja/Nein-Bestätigung des Nutzers.",
   "error.approvals_disabled": "Zahlungen brauchen aktive Bestätigungen: YOLO oder approvals.mode: off ist aktiv.",

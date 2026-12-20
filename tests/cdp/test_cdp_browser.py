@@ -92,11 +92,20 @@ def test_stripe_like_iframes_then_3ds(open_page, origins, wait_for):
     assert wait_for(lambda: mask.fields_gone(page, fields))
 
 
+def test_waits_for_late_card_iframes(open_page, origins):
+    page = open_page(f"{origins[0]}/late.html?o={origins[1]}")
+    with pytest.raises(FieldsNotFound):
+        find_fields(page)  # the iframes are not there yet
+    fields = find_fields(page, wait=10)
+    assert fields.signature() == (("cvc", origins[1]), ("exp", origins[1]), ("number", origins[1]))
+
+
 def test_no_card_fields(open_page, origins):
     page = open_page(f"{origins[0]}/success.html")
     with pytest.raises(FieldsNotFound) as e:
         find_fields(page)
     assert e.value.missing == ["number", "exp", "cvc"]
+    assert e.value.frames == [origins[0]]
 
 
 def test_field_hints(open_page, origins):

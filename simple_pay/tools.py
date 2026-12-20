@@ -22,6 +22,7 @@ DEFAULTS = {
                      "computer_use", "desktop_preview", "drive_preview", "annotate_preview"],
     "allow_insecure": False, "agent_policy": "relaxed", "webapp_cards": False,
 }
+FIELDS_WAIT_S = 8  # prepare: how long to wait for card iframes that are still loading
 _getter = None  # ctx.get_config, set by register()
 _submitted: dict[str, tuple] = {}  # payment_id -> (task_id, submitted_at, lang)
 
@@ -51,8 +52,12 @@ def _safe(fn):
             return fn(args, task_id, i18n.resolve_lang(args.get("language"), config()["language"]))
         except Refuse as e:
             key, vars = e.key, e.vars
-        except FieldsNotFound:
-            key, vars = "error.fields_not_found", {}
+        except FieldsNotFound as e:
+            # Which frames were searched and what was missing: origins only, never page content.
+            logger.warning("simple-pay %s: card fields missing %s; frames searched: %s", fn.__name__, e.missing, e.frames)
+            lang = i18n.resolve_lang(args.get("language"), config()["language"])
+            return json.dumps({"error": i18n.t("error.fields_not_found", lang), "code": "fields_not_found",
+                               "missing": e.missing, "frames_searched": e.frames}, ensure_ascii=False)
         except BrowserNotReady:
             key, vars = "error.browser_not_ready", {}
         except FillError as e:
@@ -127,7 +132,7 @@ def simplepay_prepare(args, task_id, lang):
     hints, submit_hint = args.get("field_hints") or {}, args.get("submit_hint")
     with Page.for_task(task_id) as page:
         origin = page.origin
-        fields = detect.find_fields(page, hints, submit_hint)
+        fields = detect.find_fields(page, hints, submit_hint, wait=FIELDS_WAIT_S)
         total = detect.page_total(page)
 
     charge, cur = (total[0], total[1] or currency) if total else (amount, currency)

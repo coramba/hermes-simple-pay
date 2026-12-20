@@ -1,5 +1,5 @@
 name: simple-pay
-version: 0.1.0
+version: 0.2.0
 description: Pay with a stored card on any checkout page, with a Yes/No confirmation per payment.
 author: coramba
 license: MIT
