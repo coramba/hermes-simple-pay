@@ -159,12 +159,14 @@ or ask more often. Restart Hermes after changing it.
 
 ## ⚙️ Config
 
-Set under `plugins.entries.simple-pay.settings` in `config.yaml`, e.g.
+Edit them in the Webapp or Desktop app (**Settings → Plugins → simple-pay**, or the gear on the plugin's row in
+**Capabilities → Plugins**), with `hermes plugins config simple-pay`, or directly under
+`plugins.entries.simple-pay.settings` in `config.yaml`, e.g.
 `hermes config set plugins.entries.simple-pay.settings.language de`.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `language` | Hermes `display.language` | Prompt/status language: de, en, fr, it, ru, sk, sl, uk |
+| `language` | auto | Prompt/status language: de, en, fr, it, ru, sk, sl, uk; `auto` = Hermes `display.language` |
 | `outcome_timeout_s` | 60 | How long pay watches for the result after submit |
 | `three_ds_timeout_s` | 600 | How long 3-D Secure may take, from submit |
 | `wait_call_max_s` | 240 | Longest single `simplepay_wait` call |

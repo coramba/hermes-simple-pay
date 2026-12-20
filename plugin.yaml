@@ -13,3 +13,56 @@ provides_hooks:
   - pre_tool_call
   - post_approval_response
   - transform_tool_result
+config_schema:
+  agent_policy:
+    type: str
+    choices: [relaxed, strict]
+    default: relaxed
+    label: Agent policy
+    description: "relaxed: the agent lists doubts in the Yes/No prompt instead of stopping to ask. strict: the agent uses its own judgement. Takes effect after a restart or turning the plugin off and on, in a new chat."
+  language:
+    type: str
+    choices: [auto, de, en, fr, it, ru, sk, sl, uk]
+    default: auto
+    label: Language
+    description: "Language of the Yes/No prompt and status messages. auto: Hermes' display language."
+  allow_insecure:
+    type: bool
+    default: false
+    label: Allow insecure setup
+    description: "Allow payments on setups that doctor reports as insecure, e.g. the local terminal backend."
+  outcome_timeout_s:
+    type: int
+    default: 60
+    label: Result timeout (s)
+    description: How long to watch the page for the payment result after submit.
+  three_ds_timeout_s:
+    type: int
+    default: 600
+    label: 3-D Secure timeout (s)
+    description: How long a 3-D Secure confirmation may take, counted from submit.
+  wait_call_max_s:
+    type: int
+    default: 240
+    label: Longest wait call (s)
+    description: Longest single simplepay_wait call.
+  quote_ttl_s:
+    type: int
+    default: 600
+    label: Quote lifetime (s)
+    description: How long a prepared payment stays valid before it must be prepared again.
+  duplicate_window_s:
+    type: int
+    default: 600
+    label: Duplicate window (s)
+    description: The same site, amount and currency within this time is shown as a duplicate.
+  typing_delay_ms:
+    type: list
+    default: [60, 180]
+    label: Typing delay (ms)
+    description: "Per-key delay range while typing the card: [min, max]."
+  locked_tools:
+    type: list
+    default: [browser_exec, browser_cdp, browser_dialog, browser_vault, vision_analyze, computer_use, desktop_preview, drive_preview, annotate_preview]
+    label: Locked tools
+    description: Tools blocked while the card is being typed.
