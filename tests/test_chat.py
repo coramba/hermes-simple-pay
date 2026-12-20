@@ -21,16 +21,18 @@ def add_card():
 
 def test_status_without_cards():
     out = chat.handle("")
-    assert out.startswith("simple-pay 0.") and "Agent policy: relaxed" in out and "Language: en" in out
-    assert "No cards stored" in out and "Last payment" not in out and "payments are allowed" in out
+    assert out.startswith("💳 simple-pay 0.") and "Agent policy: relaxed" in out and "Language: en" in out
+    assert "No cards stored" in out and "Last payment" not in out and "🟢 Payments are allowed." in out
+    assert "⚠️ Warnings: 1, see /simplepay doctor" in out
 
 
 def test_status_with_card_and_payment():
     add_card()
     ledger.record("https://shop.test", "9.99", "EUR", "VISA •••• 4242", "succeeded")
     out = chat.handle("status")
-    assert 'Cards: 1, default VISA •••• 4242 ("personal")' in out
-    assert "Last payment:" in out and "https://shop.test  9.99 EUR" in out
+    assert 'Cards: 1 · default VISA •••• 4242 ("personal")' in out
+    assert "Last payment:\n✅ " in out and "· `shop.test` · 9.99 EUR · VISA •••• 4242" in out
+    assert "https://" not in out
     assert "4242424242424242" not in out and "123" not in out.replace("2099", "")
 
 
@@ -43,6 +45,15 @@ def test_cards_history_usage_and_private_only():
     add_card()
     assert "personal" in chat.handle("cards") and "default" in chat.handle("cards")
     assert chat.handle("history") == "No payments yet."
+    assert "Warnings:" in chat.handle("doctor")
     assert chat.handle("nope").startswith("Usage: /simplepay")
     assert chat.handle("cards", source=SimpleNamespace(chat_type="group")) == "Use /simplepay in a private chat."
     assert "personal" in chat.handle("cards", source=SimpleNamespace(chat_type="dm"))
+
+
+def test_refused_and_insecure(monkeypatch):
+    monkeypatch.setattr(security, "problems", lambda cfg=None: ["security.backend_local"])
+    out = chat.handle("")
+    assert "🔴 Payments are refused" in out and "✗ Terminal backend is local" in out
+    monkeypatch.setattr(security, "plugin_settings", lambda: {"allow_insecure": True})
+    assert "🟡 Payments are allowed despite setup problems" in chat.handle("")

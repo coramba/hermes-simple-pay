@@ -10,8 +10,8 @@ def register(ctx):
     chat.loaded_policy = "relaxed" if policy else "strict"
     ctx.register_cli_command("simple-pay", "Stored-card payments", cli.setup, cli.handle)
     if hasattr(ctx, "register_command"):
-        ctx.register_command("simplepay", chat.handle, description="simple-pay status, cards and payment history",
-                             args_hint="[status|cards|history]")
+        ctx.register_command("simplepay", chat.handle, args_hint="[status|cards|history|doctor]",
+                             description="simple-pay status, cards, payment history and setup check")
     for name, handler in tools.HANDLERS.items():
         ctx.register_tool(name, "simple-pay", schemas.schemas(policy)[name], handler, emoji="💳")
     if policy and hasattr(ctx, "register_system_prompt_section"):  # newer Hermes only
