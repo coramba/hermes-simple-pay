@@ -1,3 +1,4 @@
+import itertools
 from decimal import Decimal
 
 import pytest
@@ -30,7 +31,7 @@ def test_plain_form_fill_trusted_and_success(open_page, origins):
 
     keys = page.evaluate(page.session, "keys")
     assert len(keys) == 4 + 16 + 5 + 3 + 8 and all(trusted for trusted, _ in keys)
-    gaps = [b[1] - a[1] for a, b in zip(keys, keys[1:])]
+    gaps = [b[1] - a[1] for a, b in itertools.pairwise(keys)]
     assert min(gaps) >= 50
 
     style = call_on(page, fields.refs["number"], "e => { const s = getComputedStyle(e); return [s.color, s.webkitTextSecurity]; }")

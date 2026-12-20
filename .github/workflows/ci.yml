@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff check .
+
+  test:
+    # The oldest Hermes the plugin supports (requires_hermes) and the newest release.
+    strategy:
+      fail-fast: false
+      matrix:
+        hermes: [v1.0.4, v1.0.8]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: ${{ matrix.hermes }}
+          path: hermes
+      - uses: astral-sh/setup-uv@v6
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Install Hermes and the plugin's dependencies
+        run: |
+          uv venv --python 3.14 venv
+          cd hermes && UV_PROJECT_ENVIRONMENT=$GITHUB_WORKSPACE/venv uv sync --frozen --python 3.14
+          cd .. && uv pip install --python venv/bin/python pytest cryptography websockets
+      - name: Tests (browser tests use headless Chrome)
+        working-directory: plugin
+        env:
+          CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: $GITHUB_WORKSPACE/venv/bin/python -m pytest -q
+      - name: hermes plugins validate
+        if: matrix.hermes == 'v1.0.8'
+        run: mkdir -p "$RUNNER_TEMP/hermes-home" && HERMES_HOME=$RUNNER_TEMP/hermes-home venv/bin/hermes plugins validate plugin

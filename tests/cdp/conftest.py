@@ -57,9 +57,11 @@ def browser_ws():
     if not os.path.exists(CHROME):
         pytest.skip("Chrome not found")
     with tempfile.TemporaryDirectory() as profile:
+        # GitHub's Ubuntu runners block Chrome's sandbox (no unprivileged user namespaces): off there only.
+        sandbox = ["--no-sandbox"] if os.environ.get("CI") else []
         proc = subprocess.Popen(
             [CHROME, "--headless=new", "--site-per-process", "--remote-debugging-port=0", f"--user-data-dir={profile}",
-             "--no-first-run", "--no-default-browser-check", "--window-size=1000,800", "about:blank"],
+             "--no-first-run", "--no-default-browser-check", "--window-size=1000,800", *sandbox, "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = Path(profile) / "DevToolsActivePort"
         port, path = _wait_for(lambda: port_file.exists() and len(lines := port_file.read_text().split()) >= 2 and lines[:2])

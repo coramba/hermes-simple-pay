@@ -15,3 +15,12 @@ Repository = "https://github.com/coramba/hermes-simple-pay"
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = [".hermes-dev", "tasks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+# E501: long lines are embedded page scripts and URLs; E731: small lambdas in tests read fine
+ignore = ["E501", "E731"]

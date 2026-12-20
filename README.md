@@ -5,6 +5,7 @@
 **Stored-card payments for [Hermes Agent](https://github.com/NousResearch/hermes-agent): one Yes/No per payment.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/coramba/hermes-simple-pay/actions/workflows/ci.yml/badge.svg)](https://github.com/coramba/hermes-simple-pay/actions/workflows/ci.yml)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-3776AB.svg?logo=python&logoColor=white)
 ![Hermes Agent plugin](https://img.shields.io/badge/Hermes%20Agent-plugin-8A2BE2.svg)
 ![Languages](https://img.shields.io/badge/i18n-de%20%C2%B7%20en%20%C2%B7%20fr%20%C2%B7%20it%20%C2%B7%20ru%20%C2%B7%20sk%20%C2%B7%20sl%20%C2%B7%20uk-lightgrey.svg)
