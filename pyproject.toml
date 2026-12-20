@@ -1,6 +1,6 @@
 [project]
 name = "hermes-simple-pay"
-version = "0.1.0"
+version = "0.2.0"
 description = "Hermes Agent plugin: pay with a stored card on any checkout page"
 license = "MIT"
 readme = "README.md"

@@ -92,7 +92,7 @@ hermes -p <profile> simple-pay doctor        # must report no blocking problems
 
 Prefer running from a git clone (easy updates)? See [docs/INSTALL-server.md](docs/INSTALL-server.md).
 
-**Requirements:** Hermes Agent with its built-in `browser_exec` browser on the same host (Hermes 1.0.4 or newer; tested on 1.0.4 and 1.0.6,
+**Requirements:** Hermes Agent with its built-in `browser_exec` browser on the same host (Hermes 1.0.4 or newer; CI tests 1.0.4 and 1.0.8,
 Python 3.14), `plugins.isolation: in_process` (the default), and approvals not turned off.
 
 Cards belong to a profile and are stored encrypted in `<HERMES_HOME>/vault/simple-pay/`.
