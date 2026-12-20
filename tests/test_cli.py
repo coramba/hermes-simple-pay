@@ -70,7 +70,8 @@ def test_unknown_alias_and_history(capsys):
     assert "https://shop.test  9.99 EUR  VISA •••• 4242  succeeded" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("allowed,code,text", [(False, 1, "refused"), (True, 0, "allow_insecure is on")])
+@pytest.mark.parametrize("allowed,code,text", [(False, 1, "refused"), ("yes", 1, "refused"),
+                                                (True, 0, "allow_insecure is on")])
 def test_doctor_honours_allow_insecure(monkeypatch, capsys, allowed, code, text):
     monkeypatch.setattr(cli.security, "problems", lambda cfg=None: ["security.backend_local"])
     monkeypatch.setattr(cli.security, "warnings", lambda: [])

@@ -59,6 +59,7 @@ def test_problems_each(hermes):
     assert security.problems({}) == ["security.backend_local", "security.not_denied",
                                      "security.loose_modes", "security.not_in_process"]
     assert security.problems({"allow_insecure": True}) == []
+    assert len(security.problems({"allow_insecure": "no"})) == 4
 
 
 def test_warnings(hermes, monkeypatch):

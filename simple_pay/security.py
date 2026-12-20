@@ -24,9 +24,14 @@ def _loose(path, allowed: int) -> bool:
     return path.exists() and stat.S_IMODE(path.stat().st_mode) & ~allowed != 0
 
 
+def insecure_allowed(cfg: dict) -> bool:
+    """Only a real `true` counts: a string such as "no" must not switch the checks off."""
+    return cfg.get("allow_insecure") is True
+
+
 def problems(cfg: dict | None = None) -> list[str]:
-    """i18n keys of setup problems that refuse a payment; empty when `allow_insecure` is set."""
-    if (cfg or {}).get("allow_insecure"):
+    """i18n keys of setup problems that refuse a payment; empty when `allow_insecure` is true."""
+    if insecure_allowed(cfg or {}):
         return []
     from agent.file_safety import get_read_block_error
     hcfg, d = _hermes_config(), paths.dir_path()

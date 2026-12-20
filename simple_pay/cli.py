@@ -192,7 +192,7 @@ def history(n: int) -> None:
 
 
 def doctor() -> int:
-    problems, allowed = security.problems(), security.plugin_settings().get("allow_insecure")
+    problems, allowed = security.problems(), security.insecure_allowed(security.plugin_settings())
     print(t("cli.doctor_ok") if not problems else t("cli.doctor_insecure_allowed" if allowed else "cli.doctor_problems"))
     for key in problems:
         print(f"  ✗ {t(key)}")
