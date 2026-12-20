@@ -138,6 +138,8 @@
   "web.form_invalid": "Opravte označené polia.",
   "web.insecure_transport": "Táto stránka je otvorená cez obyčajné HTTP, číslo karty by išlo nešifrované. Pred pridaním karty ju otvorte cez HTTPS, VPN ako Tailscale alebo na localhost.",
   "web.manage_off": "Zmeny kariet na tejto stránke sú vypnuté. Zapnite „Manage cards in the Webapp“ (webapp_cards) v nastaveniach agenta, ak tu chcete karty pridávať, odstraňovať alebo meniť.",
+  "web.manage_off_title": "Zmeny kariet sú zamknuté",
+  "web.manage_risk": "Skôr než to zapnete: číslo karty potom pôjde cez tento prehliadač. Ostatné Desktop pluginy nie sú izolované a majú plný prístup k tejto stránke, takže škodlivý alebo napadnutý plugin by mohol číslo karty ukradnúť počas písania. Rovnako rozšírenie prehliadača alebo ktokoľvek v sieti, ak je stránka otvorená cez obyčajné HTTP. Zapnite to, len ak dôverujete každému nainštalovanému pluginu a rozšíreniu a každému, kto sa tu môže prihlásiť. Najbezpečnejšie je stále pridávať karty na serveri: hermes simple-pay card add.",
   "web.card_note": "Karty sú uložené šifrované na tomto serveri Hermes. Ktokoľvek sa tu môže prihlásiť, môže spravovať karty a vidieť históriu platieb.",
   "web.history_empty": "Zatiaľ žiadne platby.",
   "web.result.succeeded": "úspešná",

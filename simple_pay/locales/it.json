@@ -133,6 +133,8 @@
   "web.form_invalid": "Correggi i campi evidenziati.",
   "web.insecure_transport": "Questa pagina è aperta in HTTP semplice: il numero di carta viaggerebbe in chiaro. Aprila in HTTPS, tramite una VPN come Tailscale o su localhost prima di aggiungere una carta.",
   "web.manage_off": "Le modifiche alle carte da questa pagina sono disattivate. Attiva \"Manage cards in the Webapp\" (webapp_cards) nelle impostazioni dell'agente per aggiungere, rimuovere o modificare le carte qui.",
+  "web.manage_off_title": "Le modifiche alle carte sono bloccate",
+  "web.manage_risk": "Prima di attivarlo: il numero di carta passerà da questo browser. Gli altri plugin Desktop non sono isolati e hanno pieno accesso a questa pagina, quindi un plugin malevolo o compromesso potrebbe rubare il numero mentre lo digiti. Lo stesso vale per un'estensione del browser, o per chiunque sulla rete se la pagina è aperta in HTTP semplice. Attivalo solo se ti fidi di ogni plugin ed estensione installati e di chiunque possa accedere qui. Il modo più sicuro resta aggiungere le carte sul server: hermes simple-pay card add.",
   "web.card_note": "Le carte sono salvate cifrate su questo server Hermes. Chiunque possa accedere qui può gestire le carte e vedere la cronologia dei pagamenti.",
   "web.history_empty": "Ancora nessun pagamento.",
   "web.result.succeeded": "riuscito",

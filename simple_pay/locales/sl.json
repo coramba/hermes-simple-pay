@@ -138,6 +138,8 @@
   "web.form_invalid": "Popravite označena polja.",
   "web.insecure_transport": "Ta stran je odprta prek navadnega HTTP, zato bi številka kartice potovala nešifrirana. Pred dodajanjem kartice jo odprite prek HTTPS, VPN, kot je Tailscale, ali na localhost.",
   "web.manage_off": "Spreminjanje kartic na tej strani je izklopljeno. Vklopite »Manage cards in the Webapp« (webapp_cards) v nastavitvah agenta, če želite tu dodajati, odstranjevati ali spreminjati kartice.",
+  "web.manage_off_title": "Spreminjanje kartic je zaklenjeno",
+  "web.manage_risk": "Preden to vklopite: številka kartice bo nato šla skozi ta brskalnik. Drugi vtičniki Desktop niso izolirani in imajo poln dostop do te strani, zato bi zlonameren ali vdrt vtičnik lahko ukradel številko kartice med tipkanjem. Prav tako razširitev brskalnika ali kdorkoli v omrežju, če je stran odprta prek navadnega HTTP. Vklopite le, če zaupate vsakemu nameščenemu vtičniku in razširitvi ter vsem, ki se lahko tu prijavijo. Najvarneje je še vedno dodajati kartice na strežniku: hermes simple-pay card add.",
   "web.card_note": "Kartice so shranjene šifrirane na tem strežniku Hermes. Kdor se lahko tu prijavi, lahko upravlja kartice in vidi zgodovino plačil.",
   "web.history_empty": "Plačil še ni.",
   "web.result.succeeded": "uspešno",

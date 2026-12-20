@@ -138,6 +138,8 @@
   "web.form_invalid": "Please fix the marked fields.",
   "web.insecure_transport": "This page is open over plain HTTP, so the card number would travel unencrypted. Open it over HTTPS, a VPN such as Tailscale, or on localhost before adding a card.",
   "web.manage_off": "Card changes from this page are off. Turn on \"Manage cards in the Webapp\" (webapp_cards) in Agent settings to add, remove or change cards here.",
+  "web.manage_off_title": "Card changes are locked",
+  "web.manage_risk": "Before you turn this on: the card number then passes through this browser. Other Desktop plugins are not sandboxed and run with full access to this page, so a malicious or compromised plugin could steal the card number as you type it. So could a browser extension, or anyone on the network if the page is opened over plain HTTP. Turn it on only if you trust every installed plugin and extension and everyone who can sign in here. The safest way to add a card is still on the server: hermes simple-pay card add.",
   "web.card_note": "Cards are stored encrypted on this Hermes server. Anyone who can sign in here can manage cards and see the payment history.",
   "web.history_empty": "No payments yet.",
   "web.result.succeeded": "succeeded",

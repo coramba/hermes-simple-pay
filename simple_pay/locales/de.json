@@ -138,6 +138,8 @@
   "web.form_invalid": "Bitte die markierten Felder korrigieren.",
   "web.insecure_transport": "Diese Seite ist über einfaches HTTP geöffnet, die Kartennummer würde unverschlüsselt übertragen. Öffne sie über HTTPS, ein VPN wie Tailscale oder auf localhost, bevor du eine Karte hinzufügst.",
   "web.manage_off": "Kartenänderungen auf dieser Seite sind aus. Schalte „Manage cards in the Webapp“ (webapp_cards) in den Agent-Einstellungen ein, um hier Karten hinzuzufügen, zu entfernen oder zu ändern.",
+  "web.manage_off_title": "Kartenänderungen sind gesperrt",
+  "web.manage_risk": "Bevor du das einschaltest: Die Kartennummer läuft dann durch diesen Browser. Andere Desktop-Plugins sind nicht abgeschottet und haben vollen Zugriff auf diese Seite, ein bösartiges oder kompromittiertes Plugin könnte die Kartennummer beim Tippen stehlen. Ebenso eine Browser-Erweiterung oder jeder im Netzwerk, wenn die Seite über einfaches HTTP geöffnet ist. Schalte es nur ein, wenn du jedem installierten Plugin, jeder Erweiterung und jedem, der sich hier anmelden kann, vertraust. Am sichersten fügst du Karten weiterhin auf dem Server hinzu: hermes simple-pay card add.",
   "web.card_note": "Karten werden verschlüsselt auf diesem Hermes-Server gespeichert. Wer sich hier anmelden kann, kann Karten verwalten und den Zahlungsverlauf sehen.",
   "web.history_empty": "Noch keine Zahlungen.",
   "web.result.succeeded": "erfolgreich",

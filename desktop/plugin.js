@@ -167,12 +167,27 @@ function CardRow({ card, manage, onMessage, s }) {
 const EMPTY = { alias: '', cvc: '', expiry: '', holder: '', limits: '', pan: '' }
 const FIELDS = [
   ['alias', { placeholder: 'field.alias_hint' }],
-  ['holder', { autoComplete: 'off' }],
-  ['pan', { inputMode: 'numeric', type: 'password' }],
+  ['holder', {}],
+  ['pan', { inputMode: 'numeric', masked: 19 }],
   ['expiry', { inputMode: 'numeric', placeholder: 'MM/YY' }],
-  ['cvc', { inputMode: 'numeric', type: 'password' }],
+  ['cvc', { inputMode: 'numeric', masked: 4 }],
   ['limits', { placeholder: 'field.limits_hint' }]
 ]
+
+// Card number and CVC, like the CLI's prompt: the input box only ever holds dots. Each digit typed or pasted into it
+// moves to the form state at once, so the page's DOM (what extensions, autofill and form history read) never keeps
+// the number. No type="password": browsers would autofill a saved login there and offer to save the number as one.
+// Edits happen at the end only: the caret is kept there.
+const DOT = '•'
+const dots = (digits, group) => DOT.repeat(digits.length).replace(group ? /(.{4})(?=.)/g : /$^/, '$1 ')
+const unmask = (prev, shown, max) =>
+  (prev.slice(0, Math.min(prev.length, shown.split(DOT).length - 1)) + shown.replace(/\D/g, '')).slice(0, max)
+const caretToEnd = e => {
+  const end = e.target.value.length
+  if (e.target.selectionStart !== end || e.target.selectionEnd !== end) e.target.setSelectionRange(end, end)
+}
+const FORM_SALT = Math.random().toString(36).slice(2, 8) // field names no autofill profile has seen
+const NO_AUTOFILL = { autoComplete: 'off', 'data-1p-ignore': true, 'data-bwignore': true, 'data-form-type': 'other', 'data-lpignore': 'true' }
 
 function AddCard({ onDone, onMessage, s }) {
   const [form, setForm] = useState(EMPTY)
@@ -190,22 +205,31 @@ function AddCard({ onDone, onMessage, s }) {
     }
   }
   return jsxs('form', {
-    autoComplete: 'off',
+    ...NO_AUTOFILL,
     onSubmit: save,
     style: { display: 'grid', gap: 10, margin: '12px 0', maxWidth: '26rem' },
     children: [
-      ...FIELDS.map(([name, props]) =>
+      ...FIELDS.map(([name, { masked, ...props }]) =>
         jsxs('label', {
           style: { display: 'grid', gap: 4 },
           children: [
             jsx('span', { children: s['field.' + name] }),
             jsx(Input, {
+              ...NO_AUTOFILL,
               ...props,
               'aria-invalid': errors[name] ? true : undefined,
-              name: 'sp-' + name,
-              onChange: e => setForm(f => ({ ...f, [name]: e.target.value })),
-              placeholder: props.placeholder ? s[props.placeholder] ?? props.placeholder : undefined,
-              value: form[name]
+              name: 'sp-' + name + '-' + FORM_SALT,
+              ...(masked
+                ? {
+                    onChange: e => setForm(f => ({ ...f, [name]: unmask(f[name], e.target.value, masked) })),
+                    onClick: caretToEnd,
+                    onKeyUp: caretToEnd,
+                    onSelect: caretToEnd,
+                    spellCheck: false,
+                    value: dots(form[name], name === 'pan')
+                  }
+                : { onChange: e => setForm(f => ({ ...f, [name]: e.target.value })), value: form[name] }),
+              placeholder: props.placeholder ? s[props.placeholder] ?? props.placeholder : undefined
             }),
             errors[name] ? jsx('span', { style: DANGER, children: errors[name] }) : null
           ]
@@ -222,6 +246,26 @@ function AddCard({ onDone, onMessage, s }) {
   })
 }
 
+const WARNING_BOX = {
+  background: 'color-mix(in srgb, var(--dt-destructive) 10%, transparent)',
+  border: '2px solid var(--dt-destructive)',
+  borderRadius: 8,
+  margin: '0 0 16px',
+  padding: '14px 16px'
+}
+
+function Locked({ s }) {
+  return jsxs('div', {
+    role: 'alert',
+    style: WARNING_BOX,
+    children: [
+      jsx('p', { style: { ...DANGER, fontSize: '1.15em', fontWeight: 700, margin: '0 0 8px' }, children: '⚠️ ' + s.manage_off_title }),
+      jsx('p', { style: { margin: '0 0 8px' }, children: s.manage_off }),
+      jsx('p', { style: { ...DANGER, fontWeight: 600, margin: 0 }, children: s.manage_risk })
+    ]
+  })
+}
+
 function Cards({ s }) {
   const q = useData('cards')
   const [adding, setAdding] = useState(false)
@@ -230,8 +274,8 @@ function Cards({ s }) {
   if (q.isLoading) return jsx('p', { style: MUTED, children: '…' })
   return jsxs('div', {
     children: [
-      d?.ok && !d.manage ? jsx('p', { style: MUTED, children: s.manage_off }) : null,
-      d?.manage && insecureTransport() ? jsx('p', { role: 'alert', style: { ...DANGER, fontWeight: 600 }, children: '⚠️ ' + s.insecure_transport }) : null,
+      d?.ok && !d.manage ? jsx(Locked, { s }) : null,
+      d?.manage && insecureTransport() ? jsx('p', { role: 'alert', style: { ...WARNING_BOX, ...DANGER, fontWeight: 600 }, children: '⚠️ ' + s.insecure_transport }) : null,
       jsx('p', { style: MUTED, children: s.card_note }),
       d?.ok === false ? jsx(Message, { message: { error: true, text: d.error } }) : null,
       ...(d?.cards ?? []).map(card => jsx(CardRow, { card, manage: d.manage, onMessage: setMessage, s }, card.alias)),
@@ -271,15 +315,23 @@ export default {
   register(ctx) {
     rest = (path, opts) => ctx.rest(path, opts)
     ctx.onDispose(() => queryClient.removeQueries({ queryKey: [ID] }))
-    ctx.registerSettingsPage({
+    // Page titles are read when the page registers, before the texts arrive: register in English, then again
+    // in the plugin's language once /strings answers.
+    const settings = (s = {}) => ({
       children: [
-        { id: 'cards', render: page('cards', Cards), title: 'Cards' },
-        { id: 'history', render: page('history', History), title: 'History' }
+        { id: 'cards', render: page('cards', Cards), title: s.cards ?? 'Cards' },
+        { id: 'history', render: page('history', History), title: s.history ?? 'History' }
       ],
       icon: 'credit-card',
       id: 'settings',
       render: page('status', Status),
       title: 'simple-pay'
     })
+    let dispose = ctx.registerSettingsPage(settings())
+    rest('/strings').then(r => {
+      if (!r?.strings) return
+      dispose()
+      dispose = ctx.registerSettingsPage(settings(r.strings))
+    }, () => {})
   }
 }
