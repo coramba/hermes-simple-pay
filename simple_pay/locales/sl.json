@@ -39,7 +39,7 @@
   "chat.warnings_title": "⚠️ Opozorila:",
   "chat.help": "/simplepay: stanje\n/simplepay cards: shranjene kartice, zakrite\n/simplepay history: zadnjih 10 plačil\n/simplepay doctor: preverjanje nastavitve",
 
-  "approval.title": "Plačam **{origin}** {amount} {currency} s kartico {card}?",
+  "approval.title": "Plačam {origin} {amount} {currency} s kartico {card}?",
   "approval.description": "Opis agenta: {text}",
   "approval.checks": "Preverjanja:",
   "check.site_ok": "Spletno mesto {host} se ujema z {expected}",

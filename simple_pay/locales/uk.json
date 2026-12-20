@@ -39,7 +39,7 @@
   "chat.warnings_title": "⚠️ Попередження:",
   "chat.help": "/simplepay: стан\n/simplepay cards: збережені картки, приховані\n/simplepay history: останні 10 платежів\n/simplepay doctor: перевірка налаштування",
 
-  "approval.title": "Сплатити **{origin}** {amount} {currency} карткою {card}?",
+  "approval.title": "Сплатити {origin} {amount} {currency} карткою {card}?",
   "approval.description": "Опис від агента: {text}",
   "approval.checks": "Перевірки:",
   "check.site_ok": "Сайт {host} збігається з {expected}",

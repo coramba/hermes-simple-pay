@@ -57,7 +57,7 @@ def test_plain_pay_succeeds(open_page, origins, setup):
                            "🟢 Within the card limit of 100 EUR", "🟢 Card not expired", "🟢 No similar payment recently"]
     assert q["fields"] == ["cvc", "exp", "name", "number"]
     msg = approve(q["quote_id"])["message"]
-    assert "Pay **" + origins[0] in msg and "\nChecks:\n" + "\n".join(q["checks"]) in msg
+    assert "Pay " + origins[0] + " " in msg and "\nChecks:\n" + "\n".join(q["checks"]) in msg
     r = call("simplepay_pay", quote_id=q["quote_id"])
     assert r["status"] == "succeeded" and r["message"] == "Payment succeeded."
     assert ledger.get(r["payment_id"])["card"] == "VISA •••• 4242"

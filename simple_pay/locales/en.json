@@ -39,7 +39,7 @@
   "chat.warnings_title": "⚠️ Warnings:",
   "chat.help": "/simplepay: status\n/simplepay cards: stored cards, masked\n/simplepay history: last 10 payments\n/simplepay doctor: setup check",
 
-  "approval.title": "Pay **{origin}** {amount} {currency} with {card}?",
+  "approval.title": "Pay {origin} {amount} {currency} with {card}?",
   "approval.description": "Agent's description: {text}",
   "approval.checks": "Checks:",
   "check.site_ok": "Site {host} matches {expected}",

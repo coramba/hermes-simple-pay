@@ -39,7 +39,7 @@
   "chat.warnings_title": "⚠️ Warnungen:",
   "chat.help": "/simplepay: Status\n/simplepay cards: gespeicherte Karten, maskiert\n/simplepay history: letzte 10 Zahlungen\n/simplepay doctor: Einrichtungsprüfung",
 
-  "approval.title": "**{origin}** {amount} {currency} mit {card} bezahlen?",
+  "approval.title": "{origin} {amount} {currency} mit {card} bezahlen?",
   "approval.description": "Beschreibung des Agenten: {text}",
   "approval.checks": "Prüfungen:",
   "check.site_ok": "Website {host} passt zu {expected}",

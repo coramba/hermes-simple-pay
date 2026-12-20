@@ -37,7 +37,7 @@
   "chat.doctor_title": "🩺 Controllo della configurazione",
   "chat.warnings_title": "⚠️ Avvisi:",
   "chat.help": "/simplepay: stato\n/simplepay cards: carte salvate, mascherate\n/simplepay history: ultimi 10 pagamenti\n/simplepay doctor: controllo della configurazione",
-  "approval.title": "Pagare **{origin}** {amount} {currency} con {card}?",
+  "approval.title": "Pagare {origin} {amount} {currency} con {card}?",
   "approval.description": "Descrizione dell'agente: {text}",
   "approval.checks": "Controlli:",
   "check.site_ok": "Il sito {host} corrisponde a {expected}",

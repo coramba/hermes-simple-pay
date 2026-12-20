@@ -39,7 +39,7 @@
   "chat.warnings_title": "⚠️ Upozornenia:",
   "chat.help": "/simplepay: stav\n/simplepay cards: uložené karty, maskované\n/simplepay history: posledných 10 platieb\n/simplepay doctor: kontrola nastavenia",
 
-  "approval.title": "Zaplatiť **{origin}** {amount} {currency} kartou {card}?",
+  "approval.title": "Zaplatiť {origin} {amount} {currency} kartou {card}?",
   "approval.description": "Popis od agenta: {text}",
   "approval.checks": "Kontroly:",
   "check.site_ok": "Stránka {host} zodpovedá {expected}",

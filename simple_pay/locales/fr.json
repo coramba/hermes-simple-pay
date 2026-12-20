@@ -37,7 +37,7 @@
   "chat.doctor_title": "🩺 Vérification de la configuration",
   "chat.warnings_title": "⚠️ Avertissements :",
   "chat.help": "/simplepay : état\n/simplepay cards : cartes enregistrées, masquées\n/simplepay history : 10 derniers paiements\n/simplepay doctor : vérification de la configuration",
-  "approval.title": "Payer **{origin}** {amount} {currency} avec {card} ?",
+  "approval.title": "Payer {origin} {amount} {currency} avec {card} ?",
   "approval.description": "Description de l'agent : {text}",
   "approval.checks": "Vérifications :",
   "check.site_ok": "Le site {host} correspond à {expected}",
