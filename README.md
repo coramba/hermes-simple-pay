@@ -110,12 +110,24 @@ commit, agent policy (and whether a changed setting still needs a reload), langu
 `doctor` summary. `/simplepay cards`, `/simplepay history` and `/simplepay doctor` list cards and recent payments
 (masked) and the full setup check; `/simplepay help` lists them. It answers in private chats only.
 
-**Webapp and Desktop page.** Turn simple-pay on in **Capabilities → Plugins** (both columns), then open
-**Settings → Plugins → simple-pay**: *Status*, *Cards* and *History*, plus the settings form as *Agent settings*.
-The page lists cards masked. Adding, removing and changing cards there is **off by default**: turn on
-`webapp_cards` only if you need it. The card number then passes through your browser, so open the page over
-HTTPS (or a VPN such as Tailscale, or on localhost); anyone who can sign in to the Webapp, and any other installed
-Desktop plugin (they are not sandboxed), could reach it.
+**Webapp and Desktop page.** Turn simple-pay on in **Capabilities → Plugins** (Hermes ships a plugin's page
+switched off, also after an update), then open **Settings → Plugins → simple-pay**: *Status*, *Cards* and
+*History*, plus the settings form as *Agent settings*. The page works on the agent of the chat you have open and
+names it at the top; open a chat with another agent to switch. It lists cards masked; adding, removing and
+changing cards there is **off by default** (`webapp_cards`).
+
+> [!CAUTION]
+> **Turning on `webapp_cards` makes your card less safe.** With it off, the card number is only ever typed into
+> the server's terminal. With it on, it is typed into a web page and sent from your browser to the server:
+> - **Desktop plugins are not sandboxed.** Every other installed Webapp/Desktop plugin runs with full access to
+>   this page, so a malicious or compromised one could steal the card number as you type it.
+> - **Browser extensions** can do the same, and keyloggers on your computer always can.
+> - **Plain HTTP** sends the number unencrypted. Open the Webapp only over HTTPS, a VPN such as Tailscale, or
+>   on localhost.
+> - **Anyone who can sign in to the Webapp** can add, remove and change cards and see the payment history.
+>
+> Turn it on only if you trust every installed plugin and extension and everyone who can sign in, and turn it
+> off again when you are done. The safest way to add a card is still `hermes simple-pay card add` on the server.
 
 ## 🔄 How a payment works
 
@@ -154,6 +166,8 @@ or ask more often. Restart Hermes after changing it.
 - `browser_exec` runs Python on the Hermes host whatever the backend, so a compromised agent could read the
   store through it. The browser's cookies and sessions are exposed the same way.
 - `hermes profile create --clone-all` copies `vault/`, card store included, into the new profile.
+- With `webapp_cards: true` the card number passes through the browser, where other Desktop plugins and browser
+  extensions can read it (see the caution under [Install](#-install)).
 - "Always"/"session" answers to a payment prompt are stored by Hermes but never match a later payment (each
   rule key is per quote); they only accumulate in the allowlist.
 
