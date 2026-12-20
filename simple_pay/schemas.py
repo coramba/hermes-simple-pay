@@ -29,7 +29,9 @@ _SCHEMAS = {
         "description": (
             "Step 1 of paying with a stored card on the checkout page open in the browser. Workflow: "
             "(1) fill every NON-card field (address, email, shipping…) with browser_exec and leave the card form "
-            "visible; (2) call simplepay_prepare; (3) call simplepay_pay with the quote_id (the user gets a Yes/No "
+            "visible; (2) call simplepay_prepare: card fields usually sit in payment-provider iframes (Stripe, Adyen…) "
+            "that browser_exec page text and DOM queries do not show, so never conclude yourself that the card form "
+            "is missing, let simplepay_prepare search for it; (3) call simplepay_pay with the quote_id (the user gets a Yes/No "
             "prompt); (4) on status awaiting_3ds tell the user to confirm the payment in their banking app, then "
             "call simplepay_wait until it returns a final status. "
             "Pass `expected_site`: the shop's own site where the user placed the order or the shop the user named "
