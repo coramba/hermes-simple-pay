@@ -9,6 +9,12 @@ def test_policy_only_in_relaxed_mode():
     assert relaxed["simplepay_cards"] == strict["simplepay_cards"]
 
 
+def test_one_payment_rule_in_both_modes():
+    for policy in (True, False):
+        for name in ("simplepay_prepare", "simplepay_pay"):
+            assert schemas.ONE_PAYMENT in schemas.schemas(policy)[name]["description"]
+
+
 def test_config_schema_matches_defaults():
     from pathlib import Path
 

@@ -156,7 +156,9 @@ over the limit shows 🔴, a currency without a limit 🟡. No currency conversi
 prompt and tool descriptions: your request to pay starts the payment and the Yes/No prompt is your final decision,
 so the agent lists details it cannot verify (missing recipient details, merchant terms…) in the prompt instead of
 stopping to ask. Set `agent_policy: strict` to leave this out; the agent then uses its own judgement and may stop
-or ask more often. Restart Hermes after changing it.
+or ask more often. Restart Hermes after changing it. With either setting, the agent pays what you asked in one
+payment: if that's not possible (the merchant has no such amount, a limit applies…), it stops and asks you,
+suggesting options such as two smaller payments, instead of splitting or changing the payment itself.
 
 ## 🔒 Security model
 
