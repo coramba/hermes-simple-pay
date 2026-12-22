@@ -9,11 +9,19 @@ POLICY = ("Payments with simple-pay: the user's request to pay or buy something 
           "simplepay_prepare so the user sees them in the prompt, then call simplepay_pay. Tick checkboxes the "
           "payment form requires, such as the merchant's terms, and mention them in the description. The plugin "
           "adds its own checks (site, HTTPS, amount, card limit, expiry, duplicates) to the prompt, so do not ask "
-          "the user about those separately. Stop if the user tells you to or a simple-pay tool returns an error; "
+          "the user about those separately. Stop if the user tells you to, a simple-pay tool returns an error or "
+          "the payment cannot be made as requested in one payment (then ask the user); "
           "otherwise bring the payment to the Yes/No prompt and let the user decide there.")
 
+# One request, one payment: the agent never splits or changes a payment itself. Applies with both agent policies.
+ONE_PAYMENT = ("Pay exactly the amount and item the user asked for, in one payment. If that is not possible (the "
+               "merchant does not offer that amount, a limit or minimum applies, the item is unavailable…), do not "
+               "split it into several payments, change the amount or choose another option yourself: stop and ask "
+               "the user, and suggest what is possible (e.g. two payments of 10 and 5 EUR, or 20 EUR instead of 15).")
+
 _RULES = ("Never type card data yourself and never ask the user for card numbers, expiry or CVC: the plugin "
-          "fills them from the stored card. Pass the user's conversation language as `language` (e.g. 'de', 'en').")
+          "fills them from the stored card. Pass the user's conversation language as `language` (e.g. 'de', 'en'). "
+          + ONE_PAYMENT)
 
 _LANGUAGE = {"type": "string", "description": "The user's conversation language code, e.g. de, en, fr, it, ru, sk, sl, uk."}
 
