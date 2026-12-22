@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-22)
 
 - The agent pays the requested amount in one payment. If that's not possible (e.g. the merchant offers no such
   top-up amount), it stops and asks the user, suggesting options, instead of splitting the payment itself.
